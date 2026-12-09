@@ -35,9 +35,9 @@ export const ALL_PROJECTS = [
       deepId: "warehouse-robot",
       title: "Warehouse Vision Robot",
       year: "Summer 2026 - Now",
-      tags: ["Raspberry Pi","Arduino","ROS2","Python","C++","Lidar"],
+      tags: ["Raspberry Pi","Arduino","ROS2","Python","C++","Lidar","KiCad","PCB Design"],
       status: "IN PROGRESS",
-      desc: "Building an autonomous inventory robot for a real customer, Payless Decor ($4.4M of stock, 1,598 SKUs): drive the aisles overnight, read barcodes off the racking, push counts into their inventory system. Raspberry Pi + Arduino Uno, ROS2, RPLIDAR A1M8. Now driving.",
+      desc: "Building an autonomous inventory robot for a real customer, Payless Decor ($4.4M of stock, 1,598 SKUs): drive the aisles overnight, read barcodes off the racking, push counts into their inventory system. Raspberry Pi + Arduino Uno, ROS2, RPLIDAR A1M8. Now driving, with a custom 4-layer drive board designed to replace the motor wiring.",
     },
     {
       deepId: "attendance-counter",
@@ -479,13 +479,15 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     title: "Warehouse Vision Robot",
     subtitle: "Independent Hardware Project · Payless Decor · Summer 2026 - Now",
     coverColor: "#059669",
-    // Cover photo: drop a file at public/warehouse-robot-imgs/cover.jpg and set the path here.
-    coverImage: null,
+    // Cover: KiCad render of the custom drive board. Swap for a robot photo
+    // (public/warehouse-robot-imgs/cover.jpg) once there is a good one.
+    coverImage: "/warehouse-robot-imgs/pcb-top.jpg",
+    coverPosition: "center 30%",
     category: "ROBOTICS / EMBEDDED",
-    tags: ["ROS2", "Raspberry Pi", "Arduino", "LIDAR", "SLAM", "Python", "C++"],
+    tags: ["ROS2", "Raspberry Pi", "Arduino", "LIDAR", "SLAM", "Python", "C++", "KiCad", "PCB Design"],
     blurb: "Autonomous inventory robot for a real customer, Payless Decor. It is being built to drive the warehouse aisles on its own, read barcodes off the racking, and push counts into the inventory system they already use. It is now driving, with mapping and barcode reading next.",
     context: "Independent hardware project, started Summer 2026 and still going. Payless Decor counts their warehouse inventory fully by hand today. I am building the whole thing end to end: chassis, power system, firmware, ROS2 navigation, mast-mounted barcode camera, and the dashboard that the counts land in. This page is written as the build goes, so the status section is current rather than aspirational.",
-    techStack: ["ROS2", "Python", "C++", "Raspberry Pi", "Arduino Uno Rev3 (ATmega328P)", "RPLIDAR A1M8", "SLAM"],
+    techStack: ["ROS2", "Python", "C++", "Raspberry Pi", "Arduino Uno Rev3 (ATmega328P)", "RPLIDAR A1M8", "SLAM", "KiCad (4-layer PCB)", "Raspberry Pi Pico 2", "TI DRV8874"],
     clientQuote: null,
     impact: [
       "Caught a vendor encoder spec error before it reached navigation tuning: the ATmega328P has two hardware interrupt pins, so 4x quadrature decoding across two wheel encoders was never physically possible. Redesigned for 2x decoding and corrected the odometry constant to 0.62 mm per count. Then wrote firmware to correct odometry drift across all four drive motors",
@@ -493,16 +495,19 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
       "Built the Pi-to-Uno serial link with framed motor commands, a 20 Hz odometry stream, and a 500 ms watchdog that halts drive on link loss",
       "5 hardware and spec defects diagnosed during bring-up, including a chassis that shipped with misaligned motor inserts and the wrong bearings",
       "LIDAR verified publishing clean scan geometry at about 7 Hz",
+      "Designed a custom 116 x 84 mm 4-layer drive board in KiCad that replaces four motor driver modules, the Uno, the buck converter, and the loose power wiring. DRC clean, and the board matches the schematic part for part (128 parts, 88 nets)",
     ],
     // IMAGE SLOTS: put files in public/warehouse-robot-imgs/, then uncomment the entries
     // below and the matching `images: [n]` lines in the sections. Indexes are positional,
     // so keep the order stable when you uncomment.
     images: [
-      // { src: "/warehouse-robot-imgs/chassis.jpg", contain: true },    // 0 - bare chassis and drivetrain
-      // { src: "/warehouse-robot-imgs/wiring.jpg", contain: true },     // 1 - power and fuse layout
-      // { src: "/warehouse-robot-imgs/lidar-scan.png", contain: true }, // 2 - RPLIDAR scan in RViz
-      // { src: "/warehouse-robot-imgs/mast.jpg", contain: true },       // 3 - camera mast
-      // { src: "/warehouse-robot-imgs/dashboard.png", contain: true },  // 4 - inventory dashboard
+      { src: "/warehouse-robot-imgs/pcb-top.jpg", contain: true },       // 0 - drive board, top copper + silkscreen
+      { src: "/warehouse-robot-imgs/pcb-layers.jpg", contain: true },    // 1 - all four copper layers
+      // { src: "/warehouse-robot-imgs/chassis.jpg", contain: true },    // 2 - bare chassis and drivetrain
+      // { src: "/warehouse-robot-imgs/wiring.jpg", contain: true },     // 3 - power and fuse layout
+      // { src: "/warehouse-robot-imgs/lidar-scan.png", contain: true }, // 4 - RPLIDAR scan in RViz
+      // { src: "/warehouse-robot-imgs/mast.jpg", contain: true },       // 5 - camera mast
+      // { src: "/warehouse-robot-imgs/dashboard.png", contain: true },  // 6 - inventory dashboard
     ],
     // VIDEO SLOTS: drop clips in public/warehouse-robot-imgs/ and uncomment the `videos`
     // block inside the status section below.
@@ -518,7 +523,7 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
       {
         heading: "The Platform",
         body: "Four-wheel skid-steer on a 310 x 256 mm chassis with 130 mm wheels. A Raspberry Pi runs ROS2 and does the thinking. An Arduino Uno Rev3 sits underneath it and does the real-time work: motor control, encoder counting, and the odometry stream. That Uno is the only microcontroller in the build, which matters more than it sounds like it should, and the first engineering decision below is entirely a consequence of it. An RPLIDAR A1M8 handles SLAM and obstacle avoidance at roughly 8 to 12 m range. The barcode camera rides on a mast so it can actually see up the racking. Counts stream live to a web dashboard.",
-        // images: [0],
+        // images: [2],
       },
       {
         heading: "Decision 1: The Encoder Spec Was Impossible",
@@ -527,21 +532,31 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
       {
         heading: "Decision 2: Sizing the Fuse to Fail First",
         body: "Worst case on this platform is all four motors stalled at once, which pulls 12.8 A. I sized the protection around that number and then dropped the fuse from 40 A down to 20 A. A 40 A fuse would have sat above the BMS cutoff, so in a real overcurrent event the battery management system trips first. That is the wrong failure. A blown fuse is obvious: you see it, you swap it, you know exactly what happened. A BMS cutout looks like the robot just died for no reason, and you go hunting through firmware and wiring for a fault that was never there. I would rather lose a fuse than lose an afternoon.",
-        // images: [1],
+        // images: [3],
       },
       {
         heading: "Decision 3: The Pi to Uno Link",
         body: "The Pi and the Uno talk over serial with framed motor commands, so a partial or garbled message gets rejected instead of half-executed. Odometry comes back the other way at 20 Hz, fast enough for the navigation stack without saturating the link. The part I care about most is the watchdog: if the Uno stops hearing from the Pi for 500 ms, it halts drive on its own. The Pi is running a full Linux userspace and ROS2, and things on that side can hang, crash, or get scheduled out. None of that should end with a robot still driving toward a rack, especially one that is supposed to run at night with nobody around to hit a stop button.",
       },
       {
+        heading: "Decision 4: Replacing the Wiring With One Board",
+        body: "Getting it driving meant four BTS7960 motor driver modules, the Uno, a buck converter module, an inline fuse, an e-stop, and a nest of jumper wires, and it did not all fit on the deck. Every loose jumper on a robot that drives over a warehouse floor is a fault waiting to happen. So I designed one 116 x 84 mm, 4-layer board in KiCad that replaces all of it. A Raspberry Pi Pico 2 sits in a socket and talks to the Pi over USB, same as the Uno did. It can interrupt on any pin, so every encoder channel gets its own, and the two-interrupt ceiling from Decision 1 goes away. Each wheel gets its own TI DRV8874 driver with a current limit of about 2.5 A, so the worst case with all four stalled drops from 12.8 A to about 10 A and the onboard fuse can come down to 15 A. A 6 A TI buck converter feeds the Pi 5 straight over USB-C. Battery power comes in on an XT60, through the fuse and a TVS clamp. The e-stop only cuts motor power, so hitting it stops the wheels without rebooting the Pi. Two bugs got caught before ordering: the XT60 footprint had the battery polarity reversed, which would have blown the fuse the first time I plugged it in, and the inductor footprint did not match any real part that could carry the current, so I moved it to a Coilcraft XAL7030 rated for 10 A.",
+        images: [0],
+      },
+      {
+        heading: "Inside the Board",
+        body: "Four copper layers, each with a job. The top holds every part, the signal traces, and the motor runs. The first inner layer is solid ground under the whole board, so every signal has its return path right underneath it. That matters with a buck converter and four motor drivers all switching fast in the same 116 x 84 mm. The second inner layer is the motor power plane: the 12 V spreads across a whole sheet of copper instead of squeezing through traces, and the e-stop sits between the battery and that plane. The bottom layer handles the spots where traces have to cross. DRC is clean and the board matches the schematic part for part, 128 parts and 88 nets. Five bare boards are going to JLCPCB, two of them assembled, and I am hand-soldering the big connectors. It is not proven until it is on the bench, and first boards usually need a fix or two. That is why I am ordering five.",
+        images: [1],
+      },
+      {
         heading: "What Went Wrong",
         body: "The chassis shipped with misaligned motor inserts and the wrong bearings, so the first real task was sourcing replacements instead of building. Odometry drift was a persistent fight that tied directly back to the encoder rework above, until I wrote firmware to correct it across all four drive motors. The mast is an open problem. Product goes up to 22 ft, so a ground robot is always reaching, and raising the camera on a mast to see more of the racking also raised the center of gravity and made the robot worse to drive. I have not solved that tradeoff yet, and I am not going to pretend a taller robot with a heavier top is fine. Five hardware and spec defects total have been diagnosed during bring-up. Most of the schedule so far has gone to finding them rather than to writing navigation code.",
-        // images: [3],
+        // images: [5],
       },
       {
         heading: "Where It Stands",
-        body: "It drives. Bring-up is done: the power system, the Pi-to-Uno link, and the drive firmware are running the robot, and the firmware corrects odometry drift across all four motors. The LIDAR is verified and publishing clean scan geometry at about 7 Hz. What is not built yet is the part that makes it an inventory system: mapping the warehouse, reading barcodes, and the dashboard. Calling this a working inventory robot today would be a lie, so I am not going to. Calling it a working robot is fair.",
-        // images: [2],
+        body: "It drives. Bring-up is done: the power system, the Pi-to-Uno link, and the drive firmware are running the robot, and the firmware corrects odometry drift across all four motors. The LIDAR is verified and publishing clean scan geometry at about 7 Hz. The custom drive board is designed and going to fab, and it gets brought up on the bench before it goes anywhere near the robot. What is not built yet is the part that makes it an inventory system: mapping the warehouse, reading barcodes, and the dashboard. Calling this a working inventory robot today would be a lie, so I am not going to. Calling it a working robot is fair.",
+        // images: [4],
         // videos: [
         //   { src: "/warehouse-robot-imgs/lidar-scan.mp4", label: "LIDAR SCAN", type: "video/mp4" },
         //   { src: "/warehouse-robot-imgs/teleop.mp4", label: "TELEOP TEST", type: "video/mp4" },
@@ -550,7 +565,7 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
       {
         heading: "What Is Next",
         body: "Now that it drives, the next goal is SLAM on the real warehouse floor so it can find its own way down the aisles. After that the barcode pipeline, which is messier than it sounds: labels are a mix of Code 39 and Code 128, some SKUs are labeled with GTINs and others with Payless Decor's own SKU numbers, and some barcodes are one unit while others sit on a multipack where one scan means a box of 6. Then the dashboard, which is the point where it stops being a robot and starts being an inventory system. I also want to find out whether this works as a product for warehouses beyond this one. Payless Decor is one customer with one building. That is enough to build against and not enough to know if it generalizes.",
-        // images: [4],
+        // images: [6],
       },
       {
         heading: "Longer Term: Replace It With a Drone",
