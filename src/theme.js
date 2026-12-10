@@ -13,8 +13,12 @@ export const C = {
   bg:     "#0d1117",   // page background
   card:   "#161b22",
   border: "#21262d",
+  line:   "#2d343d",   // pixel frames and dotted rules
   text:   "#e6edf3",
   muted:  "#8b949e",
   dim:    "#6e7681",
   amber:  "#fbbf24",
 };
+
+// Row colors for the high-score table, in the order arcade tables usually run
+export const SCORE_COLORS = ["#fbbf24", "#fb923c", "#34d399", "#60a5fa", "#a78bfa"];

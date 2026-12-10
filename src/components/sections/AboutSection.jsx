@@ -2,14 +2,36 @@ import React from "react";
 import Header from "../shared/Header";
 import Page from "../shared/Page";
 import SectionLabel from "../shared/SectionLabel";
-import { HOBBIES, SKILLS, TOP_FILMS, TOP_ARTISTS, PITCH, CONTACT_LINKS } from "../../data/content";
-import { C } from "../../theme";
+import ScoreTally from "../shared/ScoreTally";
+import Lightbox from "../shared/Lightbox";
+import { HOBBIES, SKILLS, STATS, TOP_FILMS, TOP_ARTISTS, PITCH, CONTACT_LINKS } from "../../data/content";
+import { C, SCORE_COLORS } from "../../theme";
 
-const { card: CARD, border: BORDER, text: TEXT_PRIMARY, muted: TEXT_MUTED } = C;
+const { card: CARD, border: BORDER, line: LINE, text: TEXT_PRIMARY, muted: TEXT_MUTED } = C;
+
+const PHOTOS = [
+  { src: "/photos/backpacking.jpg", alt: "Backpacking at Olympic National Park" },
+  { src: "/photos/florence.jpg", alt: "Florence, Italy — Duomo" },
+  { src: "/photos/camping.jpg", alt: "Hammock camping" },
+  { src: "/photos/hackathon photo.jpg", alt: "Hackathon" },
+  { src: "/photos/car.jpg", alt: "EVR autocross racing" },
+  { src: "/photos/mdt group photo.jpg", alt: "Michigan Defense Technology" },
+  { src: "/photos/michigan national chip.jpg", alt: "Michigan National Championship" },
+  { src: "/photos/EVR pic.jpg", alt: "EVR" },
+  { src: "/photos/first-pc-build.jpg", alt: "Building my first PC" },
+];
 
 export default function AboutSection({ color, onClose, onNavigate }) {
   const email    = CONTACT_LINKS.find(l => l.label === "EMAIL");
   const linkedin = CONTACT_LINKS.find(l => l.label === "LINKEDIN");
+
+  // Gallery lightbox: which photo is open, and where to return focus on close
+  const [photoIdx, setPhotoIdx] = React.useState(null);
+  const thumbRefs = React.useRef([]);
+  const closePhoto = () => {
+    thumbRefs.current[photoIdx]?.focus();
+    setPhotoIdx(null);
+  };
 
   return (
     <Page color={color}>
@@ -21,12 +43,8 @@ export default function AboutSection({ color, onClose, onNavigate }) {
           <img
             src="/photos/headshot.jpg"
             alt="Jed Roseman"
-            style={{
-              width: 160, height: 160, objectFit: "cover", objectPosition: "center center",
-              borderRadius: "50%", border: `3px solid ${color}`,
-              boxShadow: `0 0 0 6px ${color}22, 0 16px 40px rgba(0,0,0,0.5)`,
-              display: "block", marginBottom: "1rem",
-            }}
+            className="avatar"
+            style={{ marginBottom: "1.5rem" }}
           />
           <div style={{ fontSize: 22, fontWeight: 700, color: TEXT_PRIMARY, letterSpacing: "-0.01em", marginBottom: 4 }}>Jed Roseman</div>
           <div style={{ fontSize: 13, color: TEXT_MUTED, fontWeight: 500 }}>Electrical Engineering · University of Michigan · Class of 2028</div>
@@ -57,19 +75,8 @@ export default function AboutSection({ color, onClose, onNavigate }) {
 
         {/* Quick stats */}
         <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel>QUICK STATS</SectionLabel>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "1rem" }}>
-            {[["U OF M", "Class of 2028"], ["MAJOR", "Electrical Eng."], ["MAJOR GPA", "3.91"], ["LOCATION", "Ann Arbor, MI"]].map(([k, v]) => (
-              <div key={k} style={{
-                background: CARD, border: `1px solid ${BORDER}`,
-                borderRadius: 10, padding: "1.25rem",
-                borderTop: `2px solid ${color}`,
-              }}>
-                <div className="px" style={{ color, letterSpacing: "0.04em", marginBottom: 10 }}>{k}</div>
-                <div style={{ fontSize: 15, color: TEXT_PRIMARY, fontWeight: 600 }}>{v}</div>
-              </div>
-            ))}
-          </div>
+          <SectionLabel>HIGH SCORES</SectionLabel>
+          <ScoreTally rows={STATS} ranked colors={SCORE_COLORS} />
         </div>
 
         {/* Skills */}
@@ -79,13 +86,8 @@ export default function AboutSection({ color, onClose, onNavigate }) {
             {SKILLS.map(({ group, items }) => (
               <div key={group}>
                 <div className="px" style={{ color: TEXT_MUTED, marginBottom: 10 }}>{group}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {items.map(it => (
-                    <span key={it} style={{
-                      fontSize: 13, padding: "5px 12px", background: CARD,
-                      border: `1px solid ${BORDER}`, borderRadius: 6, color: TEXT_PRIMARY, fontWeight: 500,
-                    }}>{it}</span>
-                  ))}
+                <div className="tags" style={{ fontSize: 15, lineHeight: 1.7, color: TEXT_PRIMARY }}>
+                  {items.map(it => <span key={it}>{it}</span>)}
                 </div>
               </div>
             ))}
@@ -95,7 +97,7 @@ export default function AboutSection({ color, onClose, onNavigate }) {
         {/* Video */}
         <div style={{ marginBottom: "3rem" }}>
           <SectionLabel>FEATURED VIDEO</SectionLabel>
-          <div style={{ borderRadius: 10, overflow: "hidden", border: `1px solid ${BORDER}`, aspectRatio: "16/9", background: CARD }}>
+          <div style={{ overflow: "hidden", border: `2px solid ${LINE}`, aspectRatio: "16/9", background: CARD }}>
             <iframe
               width="100%" height="100%"
               src="https://www.youtube.com/embed/iLFml5LZlQs"
@@ -115,83 +117,58 @@ export default function AboutSection({ color, onClose, onNavigate }) {
         <div style={{ marginBottom: "3rem" }}>
           <SectionLabel>GALLERY</SectionLabel>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: "0.875rem" }}>
-            {[
-              { src: "/photos/backpacking.jpg", alt: "Backpacking at Olympic National Park" },
-              { src: "/photos/florence.jpg", alt: "Florence, Italy — Duomo" },
-              { src: "/photos/camping.jpg", alt: "Hammock camping" },
-              { src: "/photos/hackathon photo.jpg", alt: "Hackathon" },
-              { src: "/photos/car.jpg", alt: "EVR autocross racing" },
-              { src: "/photos/mdt group photo.jpg", alt: "Michigan Defense Technology" },
-              { src: "/photos/michigan national chip.jpg", alt: "Michigan National Championship" },
-              { src: "/photos/EVR pic.jpg", alt: "EVR" },
-              { src: "/photos/first-pc-build.jpg", alt: "Building my first PC" },
-            ].map(p => (
-              <div key={p.src} style={{ borderRadius: 10, overflow: "hidden", border: `1px solid ${BORDER}` }}>
-                <img src={p.src} alt={p.alt} style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover", display: "block" }} />
-              </div>
+            {PHOTOS.map((p, i) => (
+              <button
+                key={p.src}
+                className="thumb"
+                ref={el => { thumbRefs.current[i] = el; }}
+                onClick={() => setPhotoIdx(i)}
+                aria-label={`Enlarge photo: ${p.alt}`}
+              >
+                <img src={p.src} alt="" loading="lazy" />
+              </button>
             ))}
           </div>
         </div>
 
-        {/* Letterboxd Films */}
-        <div style={{ marginBottom: "3rem" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-            <SectionLabel style={{ marginBottom: 0, flex: 1 }}>RECENT WATCHES</SectionLabel>
+        {/* Hobbies, films and music in one place */}
+        <div>
+          <SectionLabel>OFF THE CLOCK</SectionLabel>
+
+          <div className="tags" style={{ fontSize: 15, lineHeight: 1.7, color: TEXT_PRIMARY, marginBottom: "2rem" }}>
+            {HOBBIES.map(h => <span key={h}>{h}</span>)}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 10 }}>
+            <div className="px" style={{ color: TEXT_MUTED }}>RECENT WATCHES</div>
             <a
+              className="meta"
               href="https://letterboxd.com/jedandmic/"
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                fontSize: 10, color: color, fontFamily: "var(--font-pixel)", letterSpacing: "0.06em", whiteSpace: "nowrap",
-                textDecoration: "none", opacity: 0.8,
-                display: "flex", alignItems: "center", gap: 5,
-                transition: "opacity 0.15s",
-              }}
-              onMouseEnter={e => e.currentTarget.style.opacity = "1"}
-              onMouseLeave={e => e.currentTarget.style.opacity = "0.8"}
+              style={{ color, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap" }}
             >
-              VIEW PROFILE
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                <path d="M2 8L8 2M8 2H4M8 2V6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              Letterboxd ↗
             </a>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: "0.75rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: "0.75rem", marginBottom: "2rem" }}>
             {TOP_FILMS.map((film) => (
               <FilmCard key={film.title} film={film} color={color} />
             ))}
           </div>
-        </div>
 
-        {/* Current Rotation */}
-        <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel>CURRENT ROTATION</SectionLabel>
+          <div className="px" style={{ color: TEXT_MUTED, marginBottom: 10 }}>CURRENT ROTATION</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: "0.75rem" }}>
             {TOP_ARTISTS.map((artist) => (
               <ArtistCard key={artist.name} artist={artist} color={color} />
             ))}
           </div>
         </div>
-
-        {/* Hobbies */}
-        <div>
-          <SectionLabel>OUTSIDE THE LAB</SectionLabel>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {HOBBIES.map(h => (
-              <span
-                key={h}
-                style={{
-                  fontSize: 13, padding: "6px 14px",
-                  background: `${color}18`, border: `1px solid ${color}44`,
-                  borderRadius: 20, color: TEXT_PRIMARY, fontWeight: 500,
-                  transition: "background 0.2s ease-out, border-color 0.2s ease-out",
-                  cursor: "default",
-                }}
-              >{h}</span>
-            ))}
-          </div>
-        </div>
       </div>
+
+      {photoIdx !== null && (
+        <Lightbox photos={PHOTOS} index={photoIdx} onIndex={setPhotoIdx} onClose={closePhoto} />
+      )}
     </Page>
   );
 }
@@ -212,11 +189,9 @@ function FilmCard({ film, color }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        position: "relative", borderRadius: 10, overflow: "hidden",
+        position: "relative", overflow: "hidden",
         aspectRatio: "2/3",
-        transform: hovered ? "translateY(-4px) scale(1.02)" : "translateY(0) scale(1)",
-        boxShadow: hovered ? `0 16px 40px rgba(0,0,0,0.6), 0 0 0 1px ${color}` : `0 4px 16px rgba(0,0,0,0.4), 0 0 0 1px #21262d`,
-        transition: "transform 0.22s ease-out, box-shadow 0.22s ease-out",
+        boxShadow: hovered ? `0 0 0 2px ${color}, 6px 6px 0 0 ${color}55` : `0 0 0 2px ${LINE}`,
         background: "#0d1117",
       }}
     >
@@ -265,11 +240,9 @@ function ArtistCard({ artist, color }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        position: "relative", borderRadius: 10, overflow: "hidden",
+        position: "relative", overflow: "hidden",
         aspectRatio: "1", cursor: "default",
-        transform: hovered ? "translateY(-4px) scale(1.02)" : "translateY(0) scale(1)",
-        boxShadow: hovered ? `0 16px 40px rgba(0,0,0,0.6), 0 0 0 1px ${color}` : `0 4px 16px rgba(0,0,0,0.4), 0 0 0 1px #21262d`,
-        transition: "transform 0.22s ease-out, box-shadow 0.22s ease-out",
+        boxShadow: hovered ? `0 0 0 2px ${color}, 6px 6px 0 0 ${color}55` : `0 0 0 2px ${LINE}`,
       }}
     >
       {/* Background: real photo or gradient */}

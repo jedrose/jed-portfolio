@@ -48,30 +48,11 @@ export default function ResumeSection({ color, onClose, onNavigate }) {
           </a>
         </div>
 
-        {/* Browser-frame PDF preview */}
-        <div style={{
-          border: `1px solid ${C.border}`,
-          borderRadius: 10,
-          overflow: "hidden",
-          boxShadow: `0 4px 32px #00000055`,
-        }}>
-          {/* Browser chrome bar */}
-          <div style={{
-            background: C.bg,
-            borderBottom: `1px solid ${C.border}`,
-            padding: "10px 16px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}>
-            <span className="meta" style={{ color: C.muted }}>
-              Jedidiah Roseman - Resume 2026
-            </span>
-            <div style={{ display: "flex", gap: 7 }}>
-              <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#ff5f57" }} />
-              <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#febc2e" }} />
-              <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#28c840" }} />
-            </div>
+        {/* PDF preview inside a screen frame */}
+        <div className="screen">
+          <div className="screen-bar">
+            <span className="px">RESUME.PDF</span>
+            <span className="status">1 PAGE</span>
           </div>
 
           {/* PDF embed (desktop) or tap-to-open card (phones) */}
