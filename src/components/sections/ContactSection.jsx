@@ -49,10 +49,10 @@ export default function ContactSection({ color, onClose, onNavigate }) {
               target="_blank"
               rel="noreferrer"
               aria-label={`${l.label}: ${l.display}`}
-              style={{ display: "flex", alignItems: "center", gap: 16, padding: "1.125rem 1.375rem", borderRadius: 10 }}
+              style={{ display: "flex", alignItems: "center", gap: 16, padding: "1.125rem 1.375rem" }}
             >
               <div style={{
-                width: 40, height: 40, borderRadius: 8, flexShrink: 0,
+                width: 40, height: 40, flexShrink: 0,
                 background: `${color}18`, border: `1px solid ${color}44`,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 color,
@@ -63,7 +63,7 @@ export default function ContactSection({ color, onClose, onNavigate }) {
                 <div className="px" style={{ color, marginBottom: 6 }}>{l.label}</div>
                 <div style={{ fontSize: 15, color: C.text, fontWeight: 500, letterSpacing: "0.01em", overflowWrap: "anywhere" }}>{l.display}</div>
               </div>
-              <div style={{ marginLeft: "auto", color: C.dim, fontSize: 16, fontWeight: 600 }}>→</div>
+              <div className="px" aria-hidden="true" style={{ marginLeft: "auto", color: C.dim }}>&gt;</div>
             </a>
           ))}
         </div>
