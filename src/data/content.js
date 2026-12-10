@@ -1,15 +1,15 @@
-export const PF = "'Press Start 2P', monospace";
-export const SANS = "'Space Grotesk', 'Helvetica Neue', sans-serif";
+export { PF, SANS, MONO } from "../theme";
 
 export const ROOM_W = 960;
 export const ROOM_H = 600;
 export const SPEED  = 180;
 
+// Neon accents, bright enough to read as text on the dark background
 export const CABINETS = [
-  { id:"about",    label:"ABOUT",    color:"#2563eb", screen:"#dbeafe", icon:"👤", marquee:"ABOUT.EXE" },
-  { id:"projects", label:"PROJECTS", color:"#7c3aed", screen:"#ede9fe", icon:"⟨/⟩", marquee:"PROJECTS.EXE" },
-  { id:"resume",   label:"RESUME",   color:"#059669", screen:"#d1fae5", icon:"📄", marquee:"RESUME.EXE" },
-  { id:"contact",  label:"CONTACT",  color:"#ea580c", screen:"#ffedd5", icon:"✉",  marquee:"CONTACT.EXE" },
+  { id:"about",    label:"ABOUT",    color:"#60a5fa", marquee:"ABOUT.EXE" },
+  { id:"projects", label:"PROJECTS", color:"#a78bfa", marquee:"PROJECTS.EXE" },
+  { id:"resume",   label:"RESUME",   color:"#34d399", marquee:"RESUME.EXE" },
+  { id:"contact",  label:"CONTACT",  color:"#fb923c", marquee:"CONTACT.EXE" },
 ];
 
 export const CAB_POSITIONS = [
@@ -22,7 +22,7 @@ export const CAB_POSITIONS = [
 export const CAB_CY = ROOM_H * 0.42;
 
 export const ALL_PROJECTS = [
-  { cat: "ENGINEERING", color: "#059669", items: [
+  { cat: "ENGINEERING", color: "#34d399", items: [
     {
       deepId: "pocket-radar",
       title: "Pocket Radar",
@@ -60,7 +60,7 @@ export const ALL_PROJECTS = [
       desc: "Co-founded Atlanta's first high school EV club. Raised $25K from Mercedes-Benz and Rivian. Engineered the full brushless DC drivetrain wiring system and prototyped its PCBs for a 65 MPH car that placed in national endurance races.",
     },
   ]},
-  { cat: "DEFENSE & MDT", color: "#2563eb", items: [
+  { cat: "DEFENSE & MDT", color: "#60a5fa", items: [
     {
       title: "Michigan Defense Technology",
       year: "2025 - Now",
@@ -96,7 +96,7 @@ export const ALL_PROJECTS = [
       desc: "Industry-partnered MDT project with Booz Allen Hamilton to build an autonomous underwater vehicle research platform. Led outreach and technical scoping, turning the sponsor's requirements into deliverables for a 6-10 person student team.",
     },
   ]},
-  { cat: "CONSULTING & PRODUCT", color: "#7c3aed", items: [
+  { cat: "CONSULTING & PRODUCT", color: "#a78bfa", items: [
     {
       deepId: "capitol-ai",
       title: "Capitol AI: Product Strategy, UX Research & AI Workflows",
@@ -132,7 +132,7 @@ export const DEEP_PROJECTS = [
     id: "pocket-radar",
     title: "Pocket Radar",
     subtitle: "Personal Hardware Project · Fall 2026 - Now",
-    coverColor: "#22c55e",
+    coverColor: "#4ade80",
     coverImage: "/pocket-radar-imgs/cover.jpg",
     coverPosition: "center 45%",
     category: "HARDWARE / EMBEDDED",
@@ -204,7 +204,7 @@ void loop() {
     id: "stellar-sleep",
     title: "Stellar Sleep: Operations & Product",
     subtitle: "Operations Engineer · YC-Backed Startup · Spring 2026",
-    coverColor: "#6d28d9",
+    coverColor: "#a78bfa",
     coverImage: null,
     category: "OPERATIONS / PRODUCT",
     tags: ["SQL", "Metabase", "ElevenLabs AI", "UX Research", "CRM", "Customer Journey"],
@@ -242,7 +242,7 @@ void loop() {
     id: "capitol-ai",
     title: "Capitol AI: Product Strategy, UX Research & AI Workflows",
     subtitle: "Ascend Consulting Group · 3 Engagements · 2024-25",
-    coverColor: "#2563eb",
+    coverColor: "#60a5fa",
     coverImage: "/capitol-ai-imgs/ACG x Capitol AI.png",
     category: "CONSULTING / PM",
     tags: ["Product Management", "UX Research", "AI Workflows", "Frontend Dev", "Figma"],
@@ -303,7 +303,7 @@ void loop() {
     id: "pff",
     title: "Pro Football Focus: Product Strategy & UX Research",
     subtitle: "Ascend Consulting Group · 3 Engagements · 2025-26",
-    coverColor: "#2563eb",
+    coverColor: "#60a5fa",
     coverImage: "/pff-imgs/ACG X PFF Card Cover.png",
     category: "CONSULTING / PM",
     tags: ["Product Management", "UX Research", "GTM Strategy", "Sports Analytics", "Figma"],
@@ -352,7 +352,7 @@ void loop() {
     id: "pneumonia",
     title: "Robust Deep Learning for Pneumonia Detection",
     subtitle: "MIT Inspirit AI Program · 2023",
-    coverColor: "#0ea5e9",
+    coverColor: "#38bdf8",
     coverImage: "/notebook-imgs/s3_cell22_img12.png",
     coverPosition: "center 65%",
     category: "ML / AI",
@@ -426,7 +426,7 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     id: "attendance-counter",
     title: "Sensor-Based Attendance Counter",
     subtitle: "5-Person Team Project · University of Michigan · Spring 2025",
-    coverColor: "#059669",
+    coverColor: "#34d399",
     coverImage: "/engr100-imgs/final-design.png",
     category: "HARDWARE / EMBEDDED",
     tags: ["Arduino", "C++", "CAD", "Onshape", "Embedded Systems", "Sensors"],
@@ -478,7 +478,7 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     id: "warehouse-robot",
     title: "Warehouse Vision Robot",
     subtitle: "Independent Hardware Project · Payless Decor · Summer 2026 - Now",
-    coverColor: "#059669",
+    coverColor: "#34d399",
     // Cover: KiCad render of the custom drive board. Swap for a robot photo
     // (public/warehouse-robot-imgs/cover.jpg) once there is a good one.
     coverImage: "/warehouse-robot-imgs/pcb-top.jpg",
