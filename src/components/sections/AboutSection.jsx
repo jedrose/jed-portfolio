@@ -1,32 +1,19 @@
 import React from "react";
 import Header from "../shared/Header";
-import { PF, SANS, HOBBIES, SKILLS, TOP_FILMS, TOP_ARTISTS, PITCH, CONTACT_LINKS } from "../../data/content";
+import Page from "../shared/Page";
+import SectionLabel from "../shared/SectionLabel";
+import { HOBBIES, SKILLS, TOP_FILMS, TOP_ARTISTS, PITCH, CONTACT_LINKS } from "../../data/content";
+import { C } from "../../theme";
 
-const DARK = "#0d1117";
-const CARD = "#161b22";
-const BORDER = "#21262d";
-const TEXT_PRIMARY = "#e6edf3";
-const TEXT_MUTED = "#8b949e";
-
-const ACTION_STYLE = {
-  display: "inline-flex", alignItems: "center", padding: "11px 20px",
-  borderRadius: 8, fontFamily: PF, fontSize: 7, letterSpacing: "0.08em",
-  fontWeight: 700, textDecoration: "none", cursor: "pointer",
-  transition: "opacity 0.15s, border-color 0.15s, transform 0.15s",
-};
+const { card: CARD, border: BORDER, text: TEXT_PRIMARY, muted: TEXT_MUTED } = C;
 
 export default function AboutSection({ color, onClose, onNavigate }) {
   const email    = CONTACT_LINKS.find(l => l.label === "EMAIL");
   const linkedin = CONTACT_LINKS.find(l => l.label === "LINKEDIN");
-  const ghost = {
-    ...ACTION_STYLE, background: CARD, border: `1px solid ${BORDER}`, color: TEXT_PRIMARY,
-  };
-  const hoverOn  = e => { e.currentTarget.style.borderColor = color; e.currentTarget.style.transform = "translateY(-1px)"; };
-  const hoverOff = e => { e.currentTarget.style.borderColor = BORDER; e.currentTarget.style.transform = "translateY(0)"; };
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: DARK, overflowY: "auto", zIndex: 50, fontFamily: SANS }}>
-      <Header title="ABOUT.EXE" color={color} onClose={onClose} activeId="about" onNavigate={onNavigate} />
+    <Page color={color}>
+      <Header title="ABOUT.EXE" onClose={onClose} activeId="about" onNavigate={onNavigate} />
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "2.5rem clamp(1rem, 5vw, 2.5rem) 5rem" }}>
 
         {/* Headshot hero */}
@@ -47,22 +34,15 @@ export default function AboutSection({ color, onClose, onNavigate }) {
             {PITCH}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
-            <button
-              onClick={() => onNavigate("resume")}
-              style={{ ...ACTION_STYLE, background: color, border: `1px solid ${color}`, color: "#fff", boxShadow: `0 0 16px ${color}44` }}
-              onMouseEnter={e => { e.currentTarget.style.opacity = "0.88"; }}
-              onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
-            >
-              VIEW RESUME
-            </button>
-            <a href={email.href} style={ghost} onMouseEnter={hoverOn} onMouseLeave={hoverOff}>EMAIL</a>
-            <a href={linkedin.href} target="_blank" rel="noreferrer" style={ghost} onMouseEnter={hoverOn} onMouseLeave={hoverOff}>LINKEDIN</a>
+            <button className="btn btn-primary" onClick={() => onNavigate("resume")}>VIEW RESUME</button>
+            <a className="btn" href={email.href}>EMAIL</a>
+            <a className="btn" href={linkedin.href} target="_blank" rel="noreferrer">LINKEDIN</a>
           </div>
         </div>
 
         {/* Intro */}
         <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel color={color}>INTRO</SectionLabel>
+          <SectionLabel>INTRO</SectionLabel>
           <p style={{ fontSize: 16, color: TEXT_PRIMARY, lineHeight: 1.85, margin: 0, fontWeight: 400 }}>
             Hey, I&#39;m Jed Roseman, a junior at the University of Michigan studying Electrical Engineering.
             I&#39;m passionate about deep tech, defense, and startups, and always looking to deepen my technical skillset.
@@ -77,15 +57,15 @@ export default function AboutSection({ color, onClose, onNavigate }) {
 
         {/* Quick stats */}
         <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel color={color}>QUICK STATS</SectionLabel>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "1rem" }}>
+          <SectionLabel>QUICK STATS</SectionLabel>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "1rem" }}>
             {[["U OF M", "Class of 2028"], ["MAJOR", "Electrical Eng."], ["MAJOR GPA", "3.91"], ["LOCATION", "Ann Arbor, MI"]].map(([k, v]) => (
               <div key={k} style={{
                 background: CARD, border: `1px solid ${BORDER}`,
                 borderRadius: 10, padding: "1.25rem",
                 borderTop: `2px solid ${color}`,
               }}>
-                <div style={{ fontFamily: PF, fontSize: 6, color, letterSpacing: "0.12em", marginBottom: 10 }}>{k}</div>
+                <div className="px" style={{ color, letterSpacing: "0.04em", marginBottom: 10 }}>{k}</div>
                 <div style={{ fontSize: 15, color: TEXT_PRIMARY, fontWeight: 600 }}>{v}</div>
               </div>
             ))}
@@ -94,11 +74,11 @@ export default function AboutSection({ color, onClose, onNavigate }) {
 
         {/* Skills */}
         <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel color={color}>SKILLS</SectionLabel>
+          <SectionLabel>SKILLS</SectionLabel>
           <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
             {SKILLS.map(({ group, items }) => (
               <div key={group}>
-                <div style={{ fontFamily: PF, fontSize: 6, color: TEXT_MUTED, letterSpacing: "0.12em", marginBottom: 10 }}>{group}</div>
+                <div className="px" style={{ color: TEXT_MUTED, marginBottom: 10 }}>{group}</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {items.map(it => (
                     <span key={it} style={{
@@ -114,7 +94,7 @@ export default function AboutSection({ color, onClose, onNavigate }) {
 
         {/* Video */}
         <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel color={color}>FEATURED VIDEO</SectionLabel>
+          <SectionLabel>FEATURED VIDEO</SectionLabel>
           <div style={{ borderRadius: 10, overflow: "hidden", border: `1px solid ${BORDER}`, aspectRatio: "16/9", background: CARD }}>
             <iframe
               width="100%" height="100%"
@@ -133,7 +113,7 @@ export default function AboutSection({ color, onClose, onNavigate }) {
 
         {/* Gallery */}
         <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel color={color}>GALLERY</SectionLabel>
+          <SectionLabel>GALLERY</SectionLabel>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: "0.875rem" }}>
             {[
               { src: "/photos/backpacking.jpg", alt: "Backpacking at Olympic National Park" },
@@ -156,13 +136,13 @@ export default function AboutSection({ color, onClose, onNavigate }) {
         {/* Letterboxd Films */}
         <div style={{ marginBottom: "3rem" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-            <SectionLabel color={color} noMargin>RECENT WATCHES</SectionLabel>
+            <SectionLabel style={{ marginBottom: 0, flex: 1 }}>RECENT WATCHES</SectionLabel>
             <a
               href="https://letterboxd.com/jedandmic/"
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                fontSize: 11, color: color, fontFamily: PF, letterSpacing: "0.08em",
+                fontSize: 10, color: color, fontFamily: "var(--font-pixel)", letterSpacing: "0.06em", whiteSpace: "nowrap",
                 textDecoration: "none", opacity: 0.8,
                 display: "flex", alignItems: "center", gap: 5,
                 transition: "opacity 0.15s",
@@ -185,7 +165,7 @@ export default function AboutSection({ color, onClose, onNavigate }) {
 
         {/* Current Rotation */}
         <div style={{ marginBottom: "3rem" }}>
-          <SectionLabel color={color}>CURRENT ROTATION</SectionLabel>
+          <SectionLabel>CURRENT ROTATION</SectionLabel>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: "0.75rem" }}>
             {TOP_ARTISTS.map((artist) => (
               <ArtistCard key={artist.name} artist={artist} color={color} />
@@ -195,7 +175,7 @@ export default function AboutSection({ color, onClose, onNavigate }) {
 
         {/* Hobbies */}
         <div>
-          <SectionLabel color={color}>OUTSIDE THE LAB</SectionLabel>
+          <SectionLabel>OUTSIDE THE LAB</SectionLabel>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {HOBBIES.map(h => (
               <span
@@ -212,7 +192,7 @@ export default function AboutSection({ color, onClose, onNavigate }) {
           </div>
         </div>
       </div>
-    </div>
+    </Page>
   );
 }
 
@@ -222,18 +202,6 @@ function renderStars(rating) {
   return "★".repeat(full) + (half ? "½" : "") + "☆".repeat(5 - full - (half ? 1 : 0));
 }
 
-function SectionLabel({ color, children, noMargin }) {
-  return (
-    <div style={{
-      fontFamily: PF, fontSize: 7, color,
-      letterSpacing: "0.14em", marginBottom: noMargin ? 0 : "1.25rem",
-      display: "flex", alignItems: "center", gap: 10,
-    }}>
-      <span style={{ display: "inline-block", width: 16, height: 1, background: color }} />
-      {children}
-    </div>
-  );
-}
 
 function FilmCard({ film, color }) {
   const [hovered, setHovered] = React.useState(false);
@@ -265,7 +233,7 @@ function FilmCard({ film, color }) {
           background: `linear-gradient(135deg, #1a1f2e 0%, #21262d 100%)`,
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
-          <span style={{ fontFamily: PF, fontSize: 6, color: "#374151", letterSpacing: "0.08em", textAlign: "center", padding: "0 0.5rem" }}>{film.title}</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#8b949e", textAlign: "center", padding: "0 0.5rem" }}>{film.title}</span>
         </div>
       )}
       {/* gradient overlay */}
@@ -329,7 +297,7 @@ function ArtistCard({ artist, color }) {
       {/* info */}
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "0.75rem 0.7rem 0.7rem" }}>
         <div style={{ fontSize: 12, fontWeight: 700, color: "#fff", lineHeight: 1.25, marginBottom: 3 }}>{artist.name}</div>
-        <div style={{ fontSize: 8, color: "rgba(255,255,255,0.5)", fontFamily: PF, letterSpacing: "0.06em", lineHeight: 1.4 }}>{artist.genre}</div>
+        <div style={{ fontSize: 10, color: "rgba(255,255,255,0.65)", fontFamily: "var(--font-mono)", lineHeight: 1.4 }}>{artist.genre}</div>
       </div>
     </div>
   );

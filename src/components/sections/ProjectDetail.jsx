@@ -1,47 +1,16 @@
-import { PF, SANS } from "../../data/content";
-import NavBar from "../shared/NavBar";
+import Header from "../shared/Header";
+import Page from "../shared/Page";
+import SectionLabel from "../shared/SectionLabel";
+import { C } from "../../theme";
 
-const DARK = "#0d1117";
-const CARD = "#161b22";
-const BORDER = "#21262d";
-const TEXT_PRIMARY = "#e6edf3";
-const TEXT_MUTED = "#8b949e";
+const { bg: DARK, card: CARD, border: BORDER, text: TEXT_PRIMARY, muted: TEXT_MUTED } = C;
 
 export default function ProjectDetail({ project, onBack, onNavigate }) {
   const c = project.coverColor;
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: DARK, overflowY: "auto", zIndex: 60, fontFamily: SANS }}>
-
-      {/* Sticky header */}
-      <div style={{
-        background: "#0d1117", borderBottom: `1px solid ${c}33`,
-        padding: "1rem clamp(1rem, 5vw, 2.5rem)", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16,
-        position: "sticky", top: 0, zIndex: 1,
-      }}>
-        <button
-          onClick={onBack}
-          aria-label="Back to projects"
-          style={{
-            fontFamily: PF, fontSize: 6, background: "none",
-            border: `1px solid ${c}44`, color: "#6b7280",
-            padding: "8px 14px", cursor: "pointer", borderRadius: 4,
-            minWidth: 44, minHeight: 44, display: "flex", alignItems: "center",
-            transition: "border-color 0.15s, color 0.15s",
-          }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = c; e.currentTarget.style.color = c; }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = `${c}44`; e.currentTarget.style.color = "#6b7280"; }}
-        >
-          BACK
-        </button>
-        <div style={{ width: 8, height: 8, borderRadius: "50%", background: c, boxShadow: `0 0 8px ${c}` }} />
-        <span style={{ fontFamily: PF, fontSize: 8, color: c, letterSpacing: "0.12em" }}>PROJECT.EXE</span>
-        {onNavigate && (
-          <div className="hdr-nav" style={{ marginLeft: "auto" }}>
-            <NavBar activeId="projects" onNavigate={onNavigate} />
-          </div>
-        )}
-      </div>
+    <Page color={c} z={60}>
+      <Header title="PROJECT.EXE" onClose={onBack} backLabel="PROJECTS" activeId="projects" onNavigate={onNavigate} />
 
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 clamp(1rem, 5vw, 2.5rem) 5rem" }}>
 
@@ -68,7 +37,7 @@ export default function ProjectDetail({ project, onBack, onNavigate }) {
         </div>
 
         {/* Subtitle + blurb under hero */}
-        <div style={{ fontFamily: PF, fontSize: 6, color: project.coverColor, letterSpacing: "0.1em", marginBottom: 12 }}>
+        <div className="meta" style={{ fontSize: 13, color: c, marginBottom: 12 }}>
           {project.subtitle}
         </div>
         {project.blurb && (
@@ -80,33 +49,15 @@ export default function ProjectDetail({ project, onBack, onNavigate }) {
         {/* Tags */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: "2rem" }}>
           {project.tags.map(t => (
-            <span key={t} style={{
-              fontSize: 12, padding: "4px 12px",
-              background: `${c}18`, border: `1px solid ${c}44`,
-              borderRadius: 4, color: c, fontWeight: 600, letterSpacing: "0.04em",
-            }}>{t}</span>
+            <span key={t} className="tag" style={{ fontSize: 12, padding: "4px 10px" }}>{t}</span>
           ))}
         </div>
 
         {/* GitHub link - only shown when project has one */}
         {project.githubUrl && (
           <div style={{ marginBottom: "2rem" }}>
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                padding: "10px 20px", background: CARD,
-                border: `1px solid ${c}44`, color: TEXT_PRIMARY,
-                borderRadius: 8, fontFamily: PF, fontSize: 7,
-                letterSpacing: "0.08em", textDecoration: "none",
-                transition: "border-color 0.15s, transform 0.15s",
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = c; e.currentTarget.style.transform = "translateY(-1px)"; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = `${c}44`; e.currentTarget.style.transform = "translateY(0)"; }}
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <a className="btn" href={project.githubUrl} target="_blank" rel="noreferrer">
+              <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
                 <path d="M9 18c-4.51 2-5-2-7-2"/>
               </svg>
@@ -216,7 +167,7 @@ export default function ProjectDetail({ project, onBack, onNavigate }) {
                   <div key={vi} style={{ borderRadius: 10, overflow: "hidden", border: `1px solid ${BORDER}`, background: "#000" }}>
                     {v.label && (
                       <div style={{ padding: "8px 14px", background: CARD, borderBottom: `1px solid ${BORDER}` }}>
-                        <span style={{ fontFamily: PF, fontSize: 6, color: c, letterSpacing: "0.1em" }}>{v.label}</span>
+                        <span className="meta" style={{ color: c, fontWeight: 700 }}>{v.label}</span>
                       </div>
                     )}
                     <video
@@ -234,8 +185,8 @@ export default function ProjectDetail({ project, onBack, onNavigate }) {
             {/* Live demo embed */}
             {s.liveDemo && project.liveDemo && (
               <div style={{ marginBottom: "1.25rem" }}>
-                <div style={{ fontFamily: PF, fontSize: 6, color: c, letterSpacing: "0.12em", marginBottom: 12 }}>
-                  — TRY IT LIVE
+                <div className="px" style={{ color: c, marginBottom: 12 }}>
+                  &gt; TRY IT LIVE
                 </div>
                 <div style={{ border: `1px solid ${BORDER}`, borderRadius: 10, overflow: "hidden", boxShadow: `0 4px 24px #00000055` }}>
                   {/* Browser chrome */}
@@ -295,7 +246,7 @@ export default function ProjectDetail({ project, onBack, onNavigate }) {
             }}>
               "{project.clientQuote.text}"
             </p>
-            <div style={{ fontFamily: PF, fontSize: 6, color: c, letterSpacing: "0.1em" }}>
+            <div className="meta" style={{ fontSize: 13, color: c, fontWeight: 700 }}>
               {project.clientQuote.author}
             </div>
             <div style={{ fontSize: 12, color: TEXT_MUTED, marginTop: 4 }}>
@@ -305,19 +256,6 @@ export default function ProjectDetail({ project, onBack, onNavigate }) {
         )}
 
       </div>
-    </div>
-  );
-}
-
-function SectionLabel({ color, children }) {
-  return (
-    <div style={{
-      fontFamily: PF, fontSize: 7, color,
-      letterSpacing: "0.14em", marginBottom: "1rem",
-      display: "flex", alignItems: "center", gap: 10,
-    }}>
-      <span style={{ display: "inline-block", width: 16, height: 1, background: color }} />
-      {children}
-    </div>
+    </Page>
   );
 }
