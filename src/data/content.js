@@ -1,15 +1,15 @@
-export const PF = "'Press Start 2P', monospace";
-export const SANS = "'Space Grotesk', 'Helvetica Neue', sans-serif";
+export { PF, SANS, MONO } from "../theme";
 
 export const ROOM_W = 960;
 export const ROOM_H = 600;
 export const SPEED  = 180;
 
+// Neon accents, bright enough to read as text on the dark background
 export const CABINETS = [
-  { id:"about",    label:"ABOUT",    color:"#2563eb", screen:"#dbeafe", icon:"👤", marquee:"ABOUT.EXE" },
-  { id:"projects", label:"PROJECTS", color:"#7c3aed", screen:"#ede9fe", icon:"⟨/⟩", marquee:"PROJECTS.EXE" },
-  { id:"resume",   label:"RESUME",   color:"#059669", screen:"#d1fae5", icon:"📄", marquee:"RESUME.EXE" },
-  { id:"contact",  label:"CONTACT",  color:"#ea580c", screen:"#ffedd5", icon:"✉",  marquee:"CONTACT.EXE" },
+  { id:"about",    label:"ABOUT",    color:"#60a5fa", marquee:"ABOUT.EXE" },
+  { id:"projects", label:"PROJECTS", color:"#a78bfa", marquee:"PROJECTS.EXE" },
+  { id:"resume",   label:"RESUME",   color:"#34d399", marquee:"RESUME.EXE" },
+  { id:"contact",  label:"CONTACT",  color:"#fb923c", marquee:"CONTACT.EXE" },
 ];
 
 export const CAB_POSITIONS = [
@@ -22,17 +22,19 @@ export const CAB_POSITIONS = [
 export const CAB_CY = ROOM_H * 0.42;
 
 export const ALL_PROJECTS = [
-  { cat: "ENGINEERING", color: "#059669", items: [
+  { cat: "ENGINEERING", color: "#34d399", items: [
     {
       deepId: "pocket-radar",
+      featured: true,
       title: "Pocket Radar",
       year: "Fall 2026 - Now",
       tags: ["ESP32-C6","C++","mmWave Radar","Embedded","I2C"],
       status: "IN PROGRESS",
-      desc: "A real-life take on the Call of Duty Heartbeat Sensor. A palm-sized 60 GHz radar that tracks people as live dots on a sweeping OLED screen, and reads heart and breathing rate when you sit still. XIAO ESP32-C6, Seeed MR60BHA2, U8g2.",
+      desc: "A real-life take on the Call of Duty Heartbeat Sensor. A palm-sized 60 GHz radar that tracks people as live dots on a sweeping OLED screen, and reads heart and breathing rate when you sit still. XIAO ESP32-C6, Seeed MR60BHA2, U8g2. A handheld case with an RF-tuned radar window is designed and next to print.",
     },
     {
       deepId: "warehouse-robot",
+      featured: true,
       title: "Warehouse Vision Robot",
       year: "Summer 2026 - Now",
       tags: ["Raspberry Pi","Arduino","ROS2","Python","C++","Lidar","KiCad","PCB Design"],
@@ -60,7 +62,7 @@ export const ALL_PROJECTS = [
       desc: "Co-founded Atlanta's first high school EV club. Raised $25K from Mercedes-Benz and Rivian. Engineered the full brushless DC drivetrain wiring system and prototyped its PCBs for a 65 MPH car that placed in national endurance races.",
     },
   ]},
-  { cat: "DEFENSE & MDT", color: "#2563eb", items: [
+  { cat: "DEFENSE & MDT", color: "#60a5fa", items: [
     {
       title: "Michigan Defense Technology",
       year: "2025 - Now",
@@ -96,7 +98,7 @@ export const ALL_PROJECTS = [
       desc: "Industry-partnered MDT project with Booz Allen Hamilton to build an autonomous underwater vehicle research platform. Led outreach and technical scoping, turning the sponsor's requirements into deliverables for a 6-10 person student team.",
     },
   ]},
-  { cat: "CONSULTING & PRODUCT", color: "#7c3aed", items: [
+  { cat: "CONSULTING & PRODUCT", color: "#a78bfa", items: [
     {
       deepId: "capitol-ai",
       title: "Capitol AI: Product Strategy, UX Research & AI Workflows",
@@ -132,20 +134,21 @@ export const DEEP_PROJECTS = [
     id: "pocket-radar",
     title: "Pocket Radar",
     subtitle: "Personal Hardware Project · Fall 2026 - Now",
-    coverColor: "#22c55e",
+    coverColor: "#4ade80",
     coverImage: "/pocket-radar-imgs/cover.jpg",
     coverPosition: "center 45%",
     category: "HARDWARE / EMBEDDED",
-    tags: ["ESP32-C6", "C++", "60 GHz mmWave", "U8g2", "I2C", "UART", "Embedded Systems"],
+    tags: ["ESP32-C6", "C++", "60 GHz mmWave", "U8g2", "I2C", "UART", "CadQuery", "Embedded Systems"],
     blurb: "A real-life Call of Duty Heartbeat Sensor. A 60 GHz mmWave sensor tracks people in the room and an OLED draws them as live dots on a sweeping radar display. Sit still close enough and it reads your heart and breathing rate too. Went from parts on a desk to a working display in one late-night build session.",
     context: "Personal project, started Fall 2026. The idea came from the Heartbeat Sensor in Call of Duty, the handheld that shows nearby players as blips on a little radar screen. I wanted to see how close real hardware could get, and how far the idea goes past a video game. The hardware is Seeed's MR60BHA2 kit, a 60 GHz radar module with a XIAO ESP32-C6 on the back, plus a Grove 1.12 inch 128x128 OLED on the kit's single Grove port. Firmware is Arduino C++ on top of Seeed's mmWave library and U8g2.",
-    techStack: ["Arduino C++", "XIAO ESP32-C6", "Seeed MR60BHA2 (60 GHz)", "SH1107 128x128 OLED", "U8g2", "Seeed mmWave library"],
+    techStack: ["Arduino C++", "XIAO ESP32-C6", "Seeed MR60BHA2 (60 GHz)", "SH1107 128x128 OLED", "U8g2", "Seeed mmWave library", "CadQuery (enclosure CAD)"],
     clientQuote: null,
     impact: [
       "16x faster display: moved the OLED from software I2C to the ESP32's hardware I2C at 400 kHz, taking it from 1 fps to 16 fps, close to the bus limit for a full 128x128 frame",
       "Live people tracking at about 8 updates a second, drawn on a 6 m radar sweep. Held a person sitting still at 1.6 m for over two and a half minutes without dropping them",
       "Tracked down a board that powered on but no computer could see: the kit has two USB-C ports, and only the one hidden inside the case carries data",
       "Gated the heart and breathing readout to only show after 3 seconds of stillness inside 1.5 m, since the radar reports junk numbers while you move",
+      "Designed a handheld case as a parametric CadQuery model with a built-in fit check, and sized the radar window to half a wavelength at 60 GHz: a 1.5 mm plate, 2.5 mm off the antenna. Designed, not printed yet",
     ],
     images: [
       { src: "/pocket-radar-imgs/first-light.jpg", contain: true },    // 0 - first light, 1 fps
@@ -153,6 +156,9 @@ export const DEEP_PROJECTS = [
       { src: "/pocket-radar-imgs/vitals.jpg", contain: true },         // 2 - vitals locked in
       { src: "/pocket-radar-imgs/hold-still.jpg", contain: true },     // 3 - moving, hold still
       { src: "/pocket-radar-imgs/placement.jpg", contain: true },      // 4 - desk edge placement
+      { src: "/pocket-radar-imgs/enclosure-cutaway.jpg", contain: true }, // 5 - labeled cutaway of the case
+      { src: "/pocket-radar-imgs/enclosure-hero.jpg", contain: true },    // 6 - case render, screen side
+      { src: "/pocket-radar-imgs/enclosure-front.jpg", contain: true },   // 7 - case render, radar window
     ],
     githubUrl: "https://github.com/jedrose/pocket-radar",
     sections: [
@@ -195,8 +201,19 @@ void loop() {
         images: [4],
       },
       {
+        heading: "The Handheld Case",
+        body: "The next build is a handheld case, so it feels like the one in the game. The design is done but not printed yet. It is shaped like a radar gun: the radar faces straight out the front, the screen sits on top tilted 35 degrees up toward your eyes, and a raked pistol grip holds an 18650 cell and a charge and 5 V boost board. A USB-C cutout under the radar keeps the XIAO's data port reachable for flashing firmware. Two shell halves close around everything with five M3 screws into heat-set inserts, about 50 x 73 x 133 mm overall. The case is a parametric CadQuery model, so every dimension is a variable at the top of one Python script. Before it exports anything, the script runs a fit check: it intersects stand-ins for the radar kit, OLED, battery, boost board and switch with both shell halves and reports any overlap or anything poking out.",
+        images: [5],
+      },
+      {
+        heading: "Sizing the Radar Window",
+        body: "A 60 GHz signal has a 5 mm wavelength in air, so a few millimeters of plastic in front of the antenna matter. TI's radome design guide gives two rules. First, make the plastic a whole number of half wavelengths thick, measured inside the material, so the reflections off its front and back cancel. PLA and PETG have a dielectric constant of about 2.7 to 3, which puts the wavelength inside the plastic at about 3 mm and half of that at 1.5 mm. Second, keep the plastic a whole number of half wavelengths from the antenna, which is 2.5 mm in air. The radome is its own part on purpose. Swapping plates lets me compare no window, 1.5 mm and 3 mm back to back without reprinting the shell.",
+        images: [6, 7],
+        imageAspect: "1 / 1",
+      },
+      {
         heading: "Where It Stands",
-        body: "It works on USB power: the sweep, live dots, target count and distance, and vitals when you hold still. Next up is a handheld enclosure with a grip and a battery, so it actually feels like the one in the game. After that: a proper walk test out to 3 to 4 m, and probably a color OLED. The current screen can only light up white, and a green radar with a fading phosphor trail is the whole point.",
+        body: "It works on USB power: the sweep, live dots, target count and distance, and vitals when you hold still. The handheld case is designed but not printed. A few board dimensions are still estimates from datasheets, so the next step is to check them with calipers, print it, and test radome thickness against tracking range. After that: a proper walk test past 3 m, a smoother heart rate with a heart icon that pulses at your measured rate, and a color OLED. The current screen can only light up white, and a green radar with a fading phosphor trail is the whole point.",
       },
     ],
   },
@@ -204,7 +221,7 @@ void loop() {
     id: "stellar-sleep",
     title: "Stellar Sleep: Operations & Product",
     subtitle: "Operations Engineer · YC-Backed Startup · Spring 2026",
-    coverColor: "#6d28d9",
+    coverColor: "#a78bfa",
     coverImage: null,
     category: "OPERATIONS / PRODUCT",
     tags: ["SQL", "Metabase", "ElevenLabs AI", "UX Research", "CRM", "Customer Journey"],
@@ -242,7 +259,7 @@ void loop() {
     id: "capitol-ai",
     title: "Capitol AI: Product Strategy, UX Research & AI Workflows",
     subtitle: "Ascend Consulting Group · 3 Engagements · 2024-25",
-    coverColor: "#2563eb",
+    coverColor: "#60a5fa",
     coverImage: "/capitol-ai-imgs/ACG x Capitol AI.png",
     category: "CONSULTING / PM",
     tags: ["Product Management", "UX Research", "AI Workflows", "Frontend Dev", "Figma"],
@@ -303,7 +320,7 @@ void loop() {
     id: "pff",
     title: "Pro Football Focus: Product Strategy & UX Research",
     subtitle: "Ascend Consulting Group · 3 Engagements · 2025-26",
-    coverColor: "#2563eb",
+    coverColor: "#60a5fa",
     coverImage: "/pff-imgs/ACG X PFF Card Cover.png",
     category: "CONSULTING / PM",
     tags: ["Product Management", "UX Research", "GTM Strategy", "Sports Analytics", "Figma"],
@@ -352,7 +369,7 @@ void loop() {
     id: "pneumonia",
     title: "Robust Deep Learning for Pneumonia Detection",
     subtitle: "MIT Inspirit AI Program · 2023",
-    coverColor: "#0ea5e9",
+    coverColor: "#38bdf8",
     coverImage: "/notebook-imgs/s3_cell22_img12.png",
     coverPosition: "center 65%",
     category: "ML / AI",
@@ -426,7 +443,7 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     id: "attendance-counter",
     title: "Sensor-Based Attendance Counter",
     subtitle: "5-Person Team Project · University of Michigan · Spring 2025",
-    coverColor: "#059669",
+    coverColor: "#34d399",
     coverImage: "/engr100-imgs/final-design.png",
     category: "HARDWARE / EMBEDDED",
     tags: ["Arduino", "C++", "CAD", "Onshape", "Embedded Systems", "Sensors"],
@@ -475,31 +492,31 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     ],
   },
   {
+    // Lean format: one intro, a numbers strip, and a one-line takeaway per section
+    // with the full write-up folded underneath. See ProjectDetail.jsx.
     id: "warehouse-robot",
     title: "Warehouse Vision Robot",
     subtitle: "Independent Hardware Project · Payless Decor · Summer 2026 - Now",
-    coverColor: "#059669",
+    coverColor: "#34d399",
     // Cover: KiCad render of the custom drive board. Swap for a robot photo
     // (public/warehouse-robot-imgs/cover.jpg) once there is a good one.
     coverImage: "/warehouse-robot-imgs/pcb-top.jpg",
     coverPosition: "center 30%",
+    coverZoom: 1.06, // the render has a white margin; crop it on the Projects card
     category: "ROBOTICS / EMBEDDED",
-    tags: ["ROS2", "Raspberry Pi", "Arduino", "LIDAR", "SLAM", "Python", "C++", "KiCad", "PCB Design"],
-    blurb: "Autonomous inventory robot for a real customer, Payless Decor. It is being built to drive the warehouse aisles on its own, read barcodes off the racking, and push counts into the inventory system they already use. It is now driving, with mapping and barcode reading next.",
-    context: "Independent hardware project, started Summer 2026 and still going. Payless Decor counts their warehouse inventory fully by hand today. I am building the whole thing end to end: chassis, power system, firmware, ROS2 navigation, mast-mounted barcode camera, and the dashboard that the counts land in. This page is written as the build goes, so the status section is current rather than aspirational.",
-    techStack: ["ROS2", "Python", "C++", "Raspberry Pi", "Arduino Uno Rev3 (ATmega328P)", "RPLIDAR A1M8", "SLAM", "KiCad (4-layer PCB)", "Raspberry Pi Pico 2", "TI DRV8874"],
-    clientQuote: null,
-    impact: [
-      "Caught a vendor encoder spec error before it reached navigation tuning: the ATmega328P has two hardware interrupt pins, so 4x quadrature decoding across two wheel encoders was never physically possible. Redesigned for 2x decoding and corrected the odometry constant to 0.62 mm per count. Then wrote firmware to correct odometry drift across all four drive motors",
-      "Sized power protection around the real worst case, all four motors stalled at 12.8 A, and dropped the fuse from 40 A to 20 A specifically so the fuse trips before the BMS does",
-      "Built the Pi-to-Uno serial link with framed motor commands, a 20 Hz odometry stream, and a 500 ms watchdog that halts drive on link loss",
-      "5 hardware and spec defects diagnosed during bring-up, including a chassis that shipped with misaligned motor inserts and the wrong bearings",
-      "LIDAR verified publishing clean scan geometry at about 7 Hz",
-      "Designed a custom 116 x 84 mm 4-layer drive board in KiCad that replaces four motor driver modules, the Uno, the buck converter, and the loose power wiring. DRC clean, and the board matches the schematic part for part (128 parts, 88 nets)",
+    tags: ["ROS2", "Python", "C++", "Raspberry Pi", "Arduino Uno", "Pi Pico 2", "RPLIDAR A1M8", "SLAM", "KiCad", "4-layer PCB"],
+    intro: "An autonomous inventory robot for a real customer, Payless Decor. The job: drive the warehouse aisles at night, read barcodes off the racking, and push counts into the inventory system they already use. I am building all of it, from the chassis and power system to the firmware and ROS2 navigation. It drives today. Mapping and barcode reading are next.",
+    stats: [
+      { value: "$4.4M", label: "Inventory counted by hand today" },
+      { value: "12.8 A", label: "Worst-case stall current the power system is sized for" },
+      { value: "5", label: "Hardware and spec defects caught in bring-up" },
+      { value: "128", label: "Parts on the custom 4-layer drive board" },
     ],
+    clientQuote: null,
     // IMAGE SLOTS: put files in public/warehouse-robot-imgs/, then uncomment the entries
     // below and the matching `images: [n]` lines in the sections. Indexes are positional,
-    // so keep the order stable when you uncomment.
+    // so keep the order stable when you uncomment. Section pictures always show, even
+    // while the section's write-up is folded.
     images: [
       { src: "/warehouse-robot-imgs/pcb-top.jpg", contain: true },       // 0 - drive board, top copper + silkscreen
       { src: "/warehouse-robot-imgs/pcb-layers.jpg", contain: true },    // 1 - all four copper layers
@@ -513,63 +530,84 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     // block inside the status section below.
     sections: [
       {
-        heading: "The Problem",
-        body: "Payless Decor runs out of a 41K sq ft building, about 39K of it warehouse, with a 24 ft ceiling and product stacked up to 22 ft. Fourteen rows of racking, four levels high. Most rows are 26 bays, a few are half rows around 13. There are 1,598 active SKUs and roughly $4.4M in inventory on those racks. Today all of it gets counted by hand. Two people on ladders and forklifts get through one to two rows a day, depending on how organized the rows are, so a full pass takes roughly 7 to 14 two-person days.",
-      },
-      {
-        heading: "The Real Cost Is the Sales Freeze",
-        body: "The labor hurts, but the bigger problem is what counting does to sales. While a SKU is being counted, its availability gets switched off. If they are counting bamboo shades, nobody can sell bamboo shades, because new orders reserving stock mid-count make it impossible to tell what was counted from what was already promised. Every count day is lost sales on whatever is being counted. The current goal is to count every SKU once a quarter. Monthly would be a lot better, since they would actually know what is on the shelf, but at today's pace that triples the labor and triples the freeze days. That is the case for the robot. Run it at night when sales are slow, stop pulling two people off the floor for a day, and monthly counts stop being a staffing question.",
+        heading: "Why It Matters",
+        takeaway: "A full count takes two people up to 14 days, and every product being counted is frozen from sale.",
+        body: [
+          "Payless Decor's warehouse is about 39K sq ft with a 24 ft ceiling: fourteen rows of racking, four levels high, holding 1,598 active SKUs and roughly $4.4M in inventory. All of it is counted by hand. Two people on ladders and forklifts get through one to two rows a day, so a full pass takes 7 to 14 two-person days.",
+          "The labor hurts, but the bigger cost is sales. While a SKU is being counted its availability is switched off, because new orders reserving stock mid-count make it impossible to tell what was counted from what was already promised. The goal today is one count a quarter. Monthly would mean actually knowing what is on the shelf, but at this pace it triples the labor and triples the freeze days.",
+          "That is the case for the robot. Run it at night when sales are slow, and monthly counts stop being a staffing question.",
+        ],
       },
       {
         heading: "The Platform",
-        body: "Four-wheel skid-steer on a 310 x 256 mm chassis with 130 mm wheels. A Raspberry Pi runs ROS2 and does the thinking. An Arduino Uno Rev3 sits underneath it and does the real-time work: motor control, encoder counting, and the odometry stream. That Uno is the only microcontroller in the build, which matters more than it sounds like it should, and the first engineering decision below is entirely a consequence of it. An RPLIDAR A1M8 handles SLAM and obstacle avoidance at roughly 8 to 12 m range. The barcode camera rides on a mast so it can actually see up the racking. Counts stream live to a web dashboard.",
+        takeaway: "A Raspberry Pi runs ROS2 and does the thinking. A microcontroller underneath handles motors, encoders and odometry in real time.",
+        body: [
+          "Four-wheel skid-steer on a 310 x 256 mm chassis with 130 mm wheels. A Raspberry Pi runs ROS2. An Arduino Uno Rev3 sits underneath it and does the real-time work: motor control, encoder counting, and the odometry stream. An RPLIDAR A1M8 handles SLAM and obstacle avoidance at roughly 8 to 12 m range, and the barcode camera rides on a mast so it can see up the racking.",
+          "The Uno is the only microcontroller in the first build. That matters more than it sounds like it should: the first decision below is entirely a consequence of it.",
+        ],
         // images: [2],
       },
       {
         heading: "Decision 1: The Encoder Spec Was Impossible",
-        body: "The vendor spec implied 4x quadrature decoding. 4x means catching every edge on both encoder channels, which means both channels need an interrupt. Two wheel encoders, two channels each, four interrupt pins. The ATmega328P has two. Not a tuning problem, not a firmware problem, just not physically possible on this chip. So I redesigned for 2x decoding, one interrupt per encoder, and recalculated the odometry constant to 0.62 mm per count. Catching it before navigation tuning was the whole point. A wrong odometry constant does not fail loudly. The robot still drives, the stack still runs, the map just quietly comes out wrong and you spend a week blaming the LIDAR.",
+        takeaway: "The vendor spec needed four interrupt pins and the chip has two. I caught it before it could quietly corrupt the map.",
+        body: [
+          "The vendor spec implied 4x quadrature decoding, which means catching every edge on both channels of both wheel encoders: four interrupt pins. The ATmega328P has two. Not a tuning problem, not a firmware problem, just not physically possible on this chip. I redesigned for 2x decoding, one interrupt per encoder, and recalculated the odometry constant to 0.62 mm per count.",
+          "Catching it before navigation tuning was the whole point. A wrong odometry constant does not fail loudly. The robot still drives, the stack still runs, the map just quietly comes out wrong and you spend a week blaming the LIDAR.",
+        ],
       },
       {
         heading: "Decision 2: Sizing the Fuse to Fail First",
-        body: "Worst case on this platform is all four motors stalled at once, which pulls 12.8 A. I sized the protection around that number and then dropped the fuse from 40 A down to 20 A. A 40 A fuse would have sat above the BMS cutoff, so in a real overcurrent event the battery management system trips first. That is the wrong failure. A blown fuse is obvious: you see it, you swap it, you know exactly what happened. A BMS cutout looks like the robot just died for no reason, and you go hunting through firmware and wiring for a fault that was never there. I would rather lose a fuse than lose an afternoon.",
+        takeaway: "Dropped the fuse from 40 A to 20 A, so an overcurrent shows up as a blown fuse instead of a silent battery cutout.",
+        body: [
+          "Worst case on this platform is all four motors stalled at once, which pulls 12.8 A. I sized the protection around that number and dropped the fuse from 40 A to 20 A. A 40 A fuse sat above the BMS cutoff, so in a real overcurrent event the battery management system would trip first.",
+          "That is the wrong failure. A blown fuse is obvious: you see it, you swap it, you know exactly what happened. A BMS cutout looks like the robot died for no reason, and you go hunting through firmware and wiring for a fault that was never there. I would rather lose a fuse than lose an afternoon.",
+        ],
         // images: [3],
       },
       {
-        heading: "Decision 3: The Pi to Uno Link",
-        body: "The Pi and the Uno talk over serial with framed motor commands, so a partial or garbled message gets rejected instead of half-executed. Odometry comes back the other way at 20 Hz, fast enough for the navigation stack without saturating the link. The part I care about most is the watchdog: if the Uno stops hearing from the Pi for 500 ms, it halts drive on its own. The Pi is running a full Linux userspace and ROS2, and things on that side can hang, crash, or get scheduled out. None of that should end with a robot still driving toward a rack, especially one that is supposed to run at night with nobody around to hit a stop button.",
+        heading: "Decision 3: A Serial Link That Fails Safe",
+        takeaway: "If the microcontroller stops hearing from the Pi for 500 ms, it stops the motors on its own.",
+        body: [
+          "The Pi and the Uno talk over serial with framed motor commands, so a partial or garbled message is rejected instead of half-executed. Odometry comes back the other way at 20 Hz, fast enough for the navigation stack without saturating the link.",
+          "The part I care about most is the watchdog. The Pi runs a full Linux userspace and ROS2, and things on that side can hang, crash, or get scheduled out. None of that should end with a robot still driving toward a rack, especially one that is supposed to run at night with nobody around to hit a stop button.",
+        ],
       },
       {
-        heading: "Decision 4: Replacing the Wiring With One Board",
-        body: "Getting it driving meant four BTS7960 motor driver modules, the Uno, a buck converter module, an inline fuse, an e-stop, and a nest of jumper wires, and it did not all fit on the deck. Every loose jumper on a robot that drives over a warehouse floor is a fault waiting to happen. So I designed one 116 x 84 mm, 4-layer board in KiCad that replaces all of it. A Raspberry Pi Pico 2 sits in a socket and talks to the Pi over USB, same as the Uno did. It can interrupt on any pin, so every encoder channel gets its own, and the two-interrupt ceiling from Decision 1 goes away. Each wheel gets its own TI DRV8874 driver with a current limit of about 2.5 A, so the worst case with all four stalled drops from 12.8 A to about 10 A and the onboard fuse can come down to 15 A. A 6 A TI buck converter feeds the Pi 5 straight over USB-C. Battery power comes in on an XT60, through the fuse and a TVS clamp. The e-stop only cuts motor power, so hitting it stops the wheels without rebooting the Pi. Two bugs got caught before ordering: the XT60 footprint had the battery polarity reversed, which would have blown the fuse the first time I plugged it in, and the inductor footprint did not match any real part that could carry the current, so I moved it to a Coilcraft XAL7030 rated for 10 A.",
-        images: [0],
-      },
-      {
-        heading: "Inside the Board",
-        body: "Four copper layers, each with a job. The top holds every part, the signal traces, and the motor runs. The first inner layer is solid ground under the whole board, so every signal has its return path right underneath it. That matters with a buck converter and four motor drivers all switching fast in the same 116 x 84 mm. The second inner layer is the motor power plane: the 12 V spreads across a whole sheet of copper instead of squeezing through traces, and the e-stop sits between the battery and that plane. The bottom layer handles the spots where traces have to cross. DRC is clean and the board matches the schematic part for part, 128 parts and 88 nets. Five bare boards are going to JLCPCB, two of them assembled, and I am hand-soldering the big connectors. It is not proven until it is on the bench, and first boards usually need a fix or two. That is why I am ordering five.",
-        images: [1],
+        heading: "Decision 4: One Board Instead of a Wiring Nest",
+        takeaway: "Designed a 4-layer board in KiCad that replaces four driver modules, the Uno, the buck converter and the loose wiring. Two board-killing footprint bugs were caught before ordering.",
+        body: [
+          "Getting it driving took four BTS7960 motor driver modules, the Uno, a buck converter, an inline fuse, an e-stop, and a nest of jumper wires that did not fit on the deck. Every loose jumper on a robot that drives over a warehouse floor is a fault waiting to happen. So I designed one 116 x 84 mm, 4-layer board to replace all of it.",
+          "A Raspberry Pi Pico 2 takes over from the Uno. It can interrupt on any pin, so every encoder channel gets its own and the two-interrupt ceiling from Decision 1 goes away. Each wheel gets a TI DRV8874 driver limited to about 2.5 A, which drops the four-motor stall case from 12.8 A to about 10 A and lets the fuse come down to 15 A. A 6 A TI buck converter feeds the Pi 5 over USB-C. The e-stop cuts motor power only, so hitting it stops the wheels without rebooting the Pi.",
+          "Each copper layer has one job: parts and signals on top, solid ground directly beneath so every signal has its return path under it, a full 12 V motor power plane behind the e-stop, and a bottom layer for crossings. That matters with a buck converter and four motor drivers switching fast on one small board.",
+          "Two bugs were caught before ordering. The XT60 footprint had battery polarity reversed, which would have blown the fuse on first plug-in. The inductor footprint matched no real part that could carry the current, so I moved to a Coilcraft XAL7030 rated for 10 A. DRC is clean and the board matches the schematic part for part: 128 parts, 88 nets.",
+          "Five boards are going to JLCPCB, two of them assembled. It is not proven until it is on the bench, and first boards usually need a fix or two. That is why I am ordering five.",
+        ],
+        images: [0, 1],
+        imageAspect: "4 / 3",
       },
       {
         heading: "What Went Wrong",
-        body: "The chassis shipped with misaligned motor inserts and the wrong bearings, so the first real task was sourcing replacements instead of building. Odometry drift was a persistent fight that tied directly back to the encoder rework above, until I wrote firmware to correct it across all four drive motors. The mast is an open problem. Product goes up to 22 ft, so a ground robot is always reaching, and raising the camera on a mast to see more of the racking also raised the center of gravity and made the robot worse to drive. I have not solved that tradeoff yet, and I am not going to pretend a taller robot with a heavier top is fine. Five hardware and spec defects total have been diagnosed during bring-up. Most of the schedule so far has gone to finding them rather than to writing navigation code.",
+        takeaway: "Most of the schedule has gone to finding hardware defects, and one problem is still open: a taller camera mast makes the robot worse to drive.",
+        body: [
+          "The chassis shipped with misaligned motor inserts and the wrong bearings, so the first real task was sourcing replacements instead of building. Odometry drift was a persistent fight tied to the encoder rework, until I wrote firmware to correct it across all four drive motors. Five hardware and spec defects have been diagnosed so far.",
+          "The mast is an open problem. Product goes up to 22 ft, so a ground robot is always reaching. Raising the camera to see more of the racking also raised the center of gravity and made the robot worse to drive. I have not solved that tradeoff yet, and I am not going to pretend a taller robot with a heavier top is fine.",
+        ],
         // images: [5],
       },
       {
-        heading: "Where It Stands",
-        body: "It drives. Bring-up is done: the power system, the Pi-to-Uno link, and the drive firmware are running the robot, and the firmware corrects odometry drift across all four motors. The LIDAR is verified and publishing clean scan geometry at about 7 Hz. The custom drive board is designed and going to fab, and it gets brought up on the bench before it goes anywhere near the robot. What is not built yet is the part that makes it an inventory system: mapping the warehouse, reading barcodes, and the dashboard. Calling this a working inventory robot today would be a lie, so I am not going to. Calling it a working robot is fair.",
-        // images: [4],
+        heading: "Where It Stands and What Is Next",
+        takeaway: "It drives and the LIDAR is verified. Mapping, barcode reading and the dashboard are not built yet.",
+        body: [
+          "Bring-up is done: the power system, the Pi-to-Uno link and the drive firmware are running the robot, and the LIDAR publishes clean scan geometry at about 7 Hz. The custom drive board gets brought up on the bench before it goes anywhere near the robot. Calling this a working inventory robot today would be a lie. Calling it a working robot is fair.",
+          "Next is SLAM on the real warehouse floor, then the barcode pipeline, which is messier than it sounds: labels mix Code 39 and Code 128, some SKUs carry GTINs and others Payless Decor's own numbers, and one scan can mean a single unit or a box of 6. Then the dashboard, the point where it stops being a robot and starts being an inventory system.",
+          "I also want to find out whether this works as a product beyond one building. Payless Decor is enough to build against and not enough to know if it generalizes.",
+          "Longer term, I think the answer is a drone. The top rack levels are where people need ladders today and where a ground robot struggles to see, and every inch of mast makes it more top-heavy. A drone gets height for free, at the cost of problems I have not solved: flying indoors without GPS, staying clear of racking and forklifts, flight time for a 39K sq ft floor, and holding steady long enough to read a barcode. The barcode pipeline and dashboard carry over either way. This is early research, not a plan.",
+        ],
+        // images: [4, 6],
         // videos: [
         //   { src: "/warehouse-robot-imgs/lidar-scan.mp4", label: "LIDAR SCAN", type: "video/mp4" },
         //   { src: "/warehouse-robot-imgs/teleop.mp4", label: "TELEOP TEST", type: "video/mp4" },
         // ],
-      },
-      {
-        heading: "What Is Next",
-        body: "Now that it drives, the next goal is SLAM on the real warehouse floor so it can find its own way down the aisles. After that the barcode pipeline, which is messier than it sounds: labels are a mix of Code 39 and Code 128, some SKUs are labeled with GTINs and others with Payless Decor's own SKU numbers, and some barcodes are one unit while others sit on a multipack where one scan means a box of 6. Then the dashboard, which is the point where it stops being a robot and starts being an inventory system. I also want to find out whether this works as a product for warehouses beyond this one. Payless Decor is one customer with one building. That is enough to build against and not enough to know if it generalizes.",
-        // images: [6],
-      },
-      {
-        heading: "Longer Term: Replace It With a Drone",
-        body: "This is early research, not a plan yet, but I think the long-term answer is a drone that replaces the ground robot entirely. The warehouse is 24 ft tall with product stacked to 22 ft across four rack levels. The top levels are exactly where people need ladders and forklifts today, and they are the levels a ground robot struggles to see. Every inch of mast I add makes the ground robot more top-heavy and worse to drive. A drone skips the whole tradeoff because height is free. It also brings a new set of problems I have not solved: flying indoors with no GPS, staying clear of racking and forklifts, getting enough flight time to cover a 39K sq ft floor, and holding steady long enough to read a barcode. The barcode pipeline, dashboard, and inventory integration do not care what carries the camera, so that work moves over either way.",
       },
     ],
   },
@@ -578,6 +616,16 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
 export const RESUME_PDF_URL = "/resume.pdf";
 
 export const PITCH = "Electrical engineering student building at the intersection of defense tech, hardware, and product.";
+
+// Headline numbers on the About page. Each one is backed by a project card or the resume.
+// High-score table on the About page. Lead with outcomes and scale, strongest first.
+export const STATS = [
+  { value: "$50M", label: "Deposit target",            note: "Bank product I proposed and led as PM" },
+  { value: "3x",   label: "Daily users and retention", note: "Pro Football Focus launch, as Head PM" },
+  { value: "$4.4M", label: "Inventory to count",       note: "Warehouse robot for a real customer" },
+  { value: "3",    label: "DARPA programs",            note: "Research I lead at Michigan Defense Tech" },
+  { value: "3.91", label: "Major GPA",                 note: "Electrical Engineering" },
+];
 
 // Mirrors the Skills line on the resume
 export const SKILLS = [

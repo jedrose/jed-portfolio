@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { PF } from "../data/content";
+import { PF, MONO } from "../theme";
 import { createAudioCtx, playBoot } from "../utils/audio";
 
 const DURATION = 3200;
@@ -7,7 +7,6 @@ const DURATION = 3200;
 export default function BootScreen({ onDone }) {
   const [progress, setProgress] = useState(0);
   const [done, setDone]         = useState(false);
-  const [blink, setBlink]       = useState(true);
   const audioRef = useRef(null);
 
   useEffect(() => {
@@ -30,11 +29,6 @@ export default function BootScreen({ onDone }) {
   }, []);
 
   useEffect(() => {
-    const iv = setInterval(() => setBlink(b => !b), 500);
-    return () => clearInterval(iv);
-  }, []);
-
-  useEffect(() => {
     const onKey = e => { if (e.code === "Enter" || e.code === "Space") onDone(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -45,24 +39,24 @@ export default function BootScreen({ onDone }) {
   return (
     <div onClick={onDone} style={{ position:"fixed", inset:0, background:"#000",
       display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
-      cursor:"pointer", zIndex:100 }}>
+      padding:"0 20px", cursor:"pointer", zIndex:100 }}>
 
       <div style={{ textAlign:"center", marginBottom:"3rem" }}>
-        <div style={{ fontFamily:PF, fontSize:"clamp(14px,3vw,26px)", color:"#fff",
-          letterSpacing:"0.06em", lineHeight:1.5, marginBottom:14 }}>
+        <div style={{ fontFamily:PF, fontSize:"clamp(20px,5vw,30px)", color:"#fff",
+          letterSpacing:"0.06em", lineHeight:1.5, marginBottom:16 }}>
           JED ROSEMAN
         </div>
-        <div style={{ fontFamily:PF, fontSize:"clamp(5px,1vw,8px)", color:"#475569",
-          letterSpacing:"0.12em", lineHeight:2.5 }}>
-          CLASS OF 2028 &nbsp;·&nbsp; UNIVERSITY OF MICHIGAN &nbsp;·&nbsp; ELECTRICAL ENGINEERING
+        <div style={{ fontFamily:MONO, fontSize:"clamp(11px,3vw,13px)", color:"#94a3b8",
+          letterSpacing:"0.12em", lineHeight:1.9, maxWidth:560 }}>
+          CLASS OF 2028 · UNIVERSITY OF MICHIGAN · ELECTRICAL ENGINEERING
         </div>
       </div>
 
-      <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:10 }}>
-        <div style={{ fontFamily:PF, fontSize:7, color:"#334155", letterSpacing:"0.15em", marginBottom:4 }}>
+      <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:12, width:"100%" }}>
+        <div style={{ fontFamily:PF, fontSize:10, color:"#64748b", letterSpacing:"0.12em" }}>
           LOADING...
         </div>
-        <div style={{ width:320, height:22, border:"2px solid #334155", borderRadius:2,
+        <div style={{ width:"min(320px, 100%)", height:22, border:"2px solid #334155", borderRadius:2,
           padding:3, background:"#0a0a0a" }}>
           <div style={{ height:"100%", display:"flex", gap:2 }}>
             {Array.from({ length:20 }).map((_,i) => (
@@ -71,24 +65,24 @@ export default function BootScreen({ onDone }) {
             ))}
           </div>
         </div>
-        <div style={{ fontFamily:PF, fontSize:7, color:"#38bdf8", letterSpacing:"0.12em" }}>
+        <div style={{ fontFamily:PF, fontSize:10, color:"#38bdf8", letterSpacing:"0.1em" }}>
           {Math.floor(progress * 100)}%
         </div>
       </div>
 
-      {done && (
-        <div style={{ fontFamily:PF, fontSize:8, color:blink?"#fbbf24":"transparent",
-          letterSpacing:"0.15em", marginTop:"2.5rem" }}>
-          PRESS START
+      {/* Always takes up space, so nothing jumps when loading finishes */}
+      <div className={done ? "blink" : undefined} style={{ fontFamily:PF, fontSize:12, color:"#fbbf24",
+        letterSpacing:"0.12em", marginTop:"2.5rem", visibility: done ? "visible" : "hidden" }}>
+        PRESS START
+      </div>
+
+      <div style={{ marginTop:"1.75rem", textAlign:"center" }}>
+        <div style={{ display:"inline-block", fontFamily:PF, fontSize:10, color:"#cbd5e1", letterSpacing:"0.1em",
+          border:"1px solid #475569", borderRadius:4, padding:"12px 18px" }}>
+          SKIP INTRO &gt;
         </div>
-      )}
-      <div style={{ marginTop:"1.5rem", textAlign:"center" }}>
-        <div style={{ display:"inline-block", fontFamily:PF, fontSize:8, color:"#94a3b8", letterSpacing:"0.12em",
-          border:"1px solid #334155", borderRadius:4, padding:"10px 16px" }}>
-          SKIP INTRO ▸
-        </div>
-        <div style={{ fontFamily:PF, fontSize:6, color:"#475569", marginTop:10, letterSpacing:"0.1em" }}>
-          OR PRESS ENTER
+        <div style={{ fontFamily:MONO, fontSize:12, color:"#64748b", marginTop:12, letterSpacing:"0.08em" }}>
+          TAP ANYWHERE OR PRESS ENTER
         </div>
       </div>
     </div>
