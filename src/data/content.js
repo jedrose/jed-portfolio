@@ -131,6 +131,7 @@ export const ALL_PROJECTS = [
 
 export const DEEP_PROJECTS = [
   {
+    // Lean format: see warehouse-robot below for the pattern.
     id: "pocket-radar",
     title: "Pocket Radar",
     subtitle: "Personal Hardware Project · Fall 2026 - Now",
@@ -139,16 +140,14 @@ export const DEEP_PROJECTS = [
     coverPosition: "center 45%",
     category: "HARDWARE / EMBEDDED",
     tags: ["ESP32-C6", "C++", "60 GHz mmWave", "U8g2", "I2C", "UART", "CadQuery", "Embedded Systems"],
-    blurb: "A real-life Call of Duty Heartbeat Sensor. A 60 GHz mmWave sensor tracks people in the room and an OLED draws them as live dots on a sweeping radar display. Sit still close enough and it reads your heart and breathing rate too. Went from parts on a desk to a working display in one late-night build session.",
-    context: "Personal project, started Fall 2026. The idea came from the Heartbeat Sensor in Call of Duty, the handheld that shows nearby players as blips on a little radar screen. I wanted to see how close real hardware could get, and how far the idea goes past a video game. The hardware is Seeed's MR60BHA2 kit, a 60 GHz radar module with a XIAO ESP32-C6 on the back, plus a Grove 1.12 inch 128x128 OLED on the kit's single Grove port. Firmware is Arduino C++ on top of Seeed's mmWave library and U8g2.",
+    intro: "A real-life Call of Duty Heartbeat Sensor. Seeed's MR60BHA2 60 GHz radar module tracks people in the room and an OLED draws them as live dots on a sweeping display, reading heart and breathing rate when you sit still. XIAO ESP32-C6, Arduino C++, U8g2. Went from parts on a desk to a working display in one late-night build session; a handheld case is designed and next to print.",
     techStack: ["Arduino C++", "XIAO ESP32-C6", "Seeed MR60BHA2 (60 GHz)", "SH1107 128x128 OLED", "U8g2", "Seeed mmWave library", "CadQuery (enclosure CAD)"],
     clientQuote: null,
-    impact: [
-      "16x faster display: moved the OLED from software I2C to the ESP32's hardware I2C at 400 kHz, taking it from 1 fps to 16 fps, close to the bus limit for a full 128x128 frame",
-      "Live people tracking at about 8 updates a second, drawn on a 6 m radar sweep. Held a person sitting still at 1.6 m for over two and a half minutes without dropping them",
-      "Tracked down a board that powered on but no computer could see: the kit has two USB-C ports, and only the one hidden inside the case carries data",
-      "Gated the heart and breathing readout to only show after 3 seconds of stillness inside 1.5 m, since the radar reports junk numbers while you move",
-      "Designed a handheld case as a parametric CadQuery model with a built-in fit check, and sized the radar window to half a wavelength at 60 GHz: a 1.5 mm plate, 2.5 mm off the antenna. Designed, not printed yet",
+    stats: [
+      { value: "16x", label: "Display frame rate gain", note: "Software I2C to hardware I2C at 400 kHz: 1 fps to 16 fps" },
+      { value: "8/sec", label: "Live tracking update rate", note: "Drawn on a 6 m radar sweep" },
+      { value: "2.5 min", label: "Longest held lock on a still target", note: "At 1.6 m, no drops" },
+      { value: "1.5 mm", label: "Radar window thickness", note: "Tuned to half a wavelength at 60 GHz" },
     ],
     images: [
       { src: "/pocket-radar-imgs/first-light.jpg", contain: true },    // 0 - first light, 1 fps
@@ -164,15 +163,18 @@ export const DEEP_PROJECTS = [
     sections: [
       {
         heading: "The Idea",
+        takeaway: "The MR60BHA2 tracks up to three people's positions and vitals — pair it with an OLED and the dots become a real radar sweep.",
         body: "In Call of Duty, the Heartbeat Sensor is a handheld you hold out in front of you, and anyone nearby shows up as a blip on a sweeping radar. I wanted to build the real version. The MR60BHA2 is a 60 GHz mmWave module built for sleep monitoring. It picks up the tiny chest movement from breathing and your heartbeat, and it also tracks up to three people as x/y positions in the room. Pair that with a small OLED and you get the classic radar sweep, except the dots are real people.",
       },
       {
         heading: "Bring-Up: The Board Nobody Could See",
+        takeaway: "The kit has two USB-C ports; only the one hidden inside the case carries data, the exposed one just supplies power.",
         body: "The first problem was not code. The kit powered on and its LED lit up, but neither my laptop nor my desktop could see it. I swapped cables, went through Device Manager on both machines, and checked every USB device's hardware ID. Nothing from Espressif anywhere. It turned out the kit has two USB-C ports. The one exposed through the case only supplies power. The XIAO's own port, the one that actually talks to a computer, sits inside. Opening the case fixed it instantly. The second surprise was the screen. I had planned around a 0.96 inch SSD1315, but the one on my desk was a 1.12 inch 128x128 SH1107, so the display driver had to change before anything would draw.",
         images: [1],
       },
       {
         heading: "1 FPS to 16 FPS",
+        takeaway: "Switching the OLED from software to the ESP32's hardware I2C took the sweep from 1 fps to 16 fps.",
         body: "First light worked, but the sweep moved at one frame per second. The display was on software I2C, which wiggles the pins from the CPU one bit at a time, and a full 128x128 frame is 2 KB per update. The fix was switching to the ESP32's hardware I2C peripheral on the same two Grove pins and running the bus at 400 kHz. Same wires, 16x the frame rate, which is about the ceiling for pushing a whole frame over I2C. There was a second hidden speed trap in the radar library: its update call busy-waits for the entire timeout you pass it, so the example's 100 ms timeout alone would have capped the screen at 10 fps. I cut it to 5 ms.",
         images: [0],
         code: `// Same two Grove pins, now on the hardware I2C peripheral
@@ -192,27 +194,32 @@ void loop() {
       },
       {
         heading: "Drawing the Radar",
+        takeaway: "Vitals only show after 3 seconds of stillness within 1.5 m — the radar's numbers are junk while you move.",
         body: "The radar reports each person as an x/y position in meters about 8 times a second. The display maps that onto a semicircle with 6 m at the rim, draws a sweeping beam with a short trail, and pings a ring around each target as the beam passes over it. The header shows how many people it sees and how far away the closest one is. Heart and breathing only show up after you have been still for 3 seconds within 1.5 m. Start moving and they drop back to dashes with a hold still hint, because the radar's vital sign numbers are junk while you move. Seeed says those modes are meant for sleep monitoring, so I treat them as a fun readout, not a medical one.",
         images: [2, 3],
       },
       {
         heading: "What the Radar Actually Sees",
+        takeaway: "The radar locked onto a chair after I stood up — moving it to face open floor fixed the tracking.",
         body: "Placement mattered way more than code. My first test had the radar sitting low on the desk, aimed at my chair. It tracked me out to about 1.8 m, then lost me and locked onto the chair instead, even reporting a heart rate from it. The radar is designed to hold on to people who sit still so it does not lose someone on a couch, which means a chair that sways after you stand up turns into a sticky ghost. I moved the chair and put the radar at the desk edge facing open floor, and it tracked me sitting on my bed 1.6 m away for over two and a half minutes. I also confirmed the radar was already on the latest firmware (1.6.12) by asking it directly, which ruled out a risky firmware flash before I ever needed one.",
         images: [4],
       },
       {
         heading: "The Handheld Case",
+        takeaway: "A parametric CadQuery model runs its own fit check before it ever exports a shell to print.",
         body: "The next build is a handheld case, so it feels like the one in the game. The design is done but not printed yet. It is shaped like a radar gun: the radar faces straight out the front, the screen sits on top tilted 35 degrees up toward your eyes, and a raked pistol grip holds an 18650 cell and a charge and 5 V boost board. A USB-C cutout under the radar keeps the XIAO's data port reachable for flashing firmware. Two shell halves close around everything with five M3 screws into heat-set inserts, about 50 x 73 x 133 mm overall. The case is a parametric CadQuery model, so every dimension is a variable at the top of one Python script. Before it exports anything, the script runs a fit check: it intersects stand-ins for the radar kit, OLED, battery, boost board and switch with both shell halves and reports any overlap or anything poking out.",
         images: [5],
       },
       {
         heading: "Sizing the Radar Window",
+        takeaway: "A 60 GHz signal has a 5 mm wavelength in air, so the window's thickness had to be tuned to the millimeter.",
         body: "A 60 GHz signal has a 5 mm wavelength in air, so a few millimeters of plastic in front of the antenna matter. TI's radome design guide gives two rules. First, make the plastic a whole number of half wavelengths thick, measured inside the material, so the reflections off its front and back cancel. PLA and PETG have a dielectric constant of about 2.7 to 3, which puts the wavelength inside the plastic at about 3 mm and half of that at 1.5 mm. Second, keep the plastic a whole number of half wavelengths from the antenna, which is 2.5 mm in air. The radome is its own part on purpose. Swapping plates lets me compare no window, 1.5 mm and 3 mm back to back without reprinting the shell.",
         images: [6, 7],
         imageAspect: "1 / 1",
       },
       {
         heading: "Where It Stands",
+        takeaway: "It works on USB power today; the case is designed but not printed, and a color OLED is next.",
         body: "It works on USB power: the sweep, live dots, target count and distance, and vitals when you hold still. The handheld case is designed but not printed. A few board dimensions are still estimates from datasheets, so the next step is to check them with calipers, print it, and test radome thickness against tracking range. After that: a proper walk test past 3 m, a smoother heart rate with a heart icon that pulses at your measured rate, and a color OLED. The current screen can only light up white, and a green radar with a fading phosphor trail is the whole point.",
       },
     ],
@@ -239,18 +246,22 @@ void loop() {
     sections: [
       {
         heading: "The Role",
+        takeaway: "Operations Engineer on tooling, onboarding and the retention infrastructure behind it.",
         body: "Stellar Sleep is a YC-backed startup in the sleep health space. I joined as an Operations Engineer, working directly on internal tooling, user onboarding, and the operational infrastructure that supports retention. The work spanned data, content, and product strategy.",
       },
       {
         heading: "Metabase SQL Dashboard",
+        takeaway: "Built a Metabase dashboard so the team could see key metrics without anyone writing a query.",
         body: "The team lacked centralized visibility into key operational and user metrics. I built a Metabase SQL dashboard that pulled live data and surfaced the metrics the team actually needed to track: user activity, onboarding completion, retention signals, and operational KPIs. The goal was to make data accessible without requiring anyone to write a query.",
       },
       {
         heading: "Onboarding Video Rebuild with ElevenLabs AI",
+        takeaway: "Rebuilt the full onboarding video suite with ElevenLabs AI voiceover, faster to update and higher quality.",
         body: "The existing onboarding videos were outdated and low-quality. I rebuilt the full suite using ElevenLabs AI for voiceover, significantly improving production quality and cutting the time required to update or re-record content. The new videos gave users a cleaner, more professional first experience with the product.",
       },
       {
         heading: "Customer Journey and CRM Strategy",
+        takeaway: "Mapped the full customer journey, found where users were dropping off, and picked a new CRM off that research.",
         body: "I mapped the full customer journey from acquisition through retention, identifying the specific lifecycle moments where users were dropping off. That research informed a new customer journey framework and a structured CRM tool evaluation. I compared platforms against Stellar Sleep's needs around segmentation, automation, and ease of use, and delivered a final recommendation with an implementation roadmap.",
       },
     ],
@@ -263,14 +274,14 @@ void loop() {
     coverImage: "/capitol-ai-imgs/ACG x Capitol AI.png",
     category: "CONSULTING / PM",
     tags: ["Product Management", "UX Research", "AI Workflows", "Frontend Dev", "Figma"],
-    blurb: "3 consecutive engagements with a YC-backed AI startup. Progressed from Co-PM to Head PM to Strategic Lead, running 100+ user interviews, building a live frontend demo, and owning platform strategy for Capitol AI's Workflow Composer.",
-    context: "Capitol AI is a YC-backed startup building an enterprise AI workflow composer that lets teams generate slide decks, automate tasks, and build multi-agent pipelines on live data. Engaged through Ascend Consulting Group across three consecutive projects, serving as the main client POC throughout. Progressed from Co-PM on use case research to Head PM on onboarding UX to Strategic Lead on platform differentiation and MCP integration.",
+    intro: "3 consecutive engagements with a YC-backed AI startup building an enterprise workflow composer. Progressed from Co-PM to Head PM to Strategic Lead, running 100+ user interviews, shipping a live frontend demo, and owning platform differentiation strategy for Capitol AI's Workflow Composer.",
     techStack: ["HTML", "CSS", "JavaScript", "Canvas API", "Figma"],
     clientQuote: null,
-    impact: [
-      "Built and shipped a live frontend demo (Stockflow Tracker) as a proof-of-concept for Capitol AI's Workflow Composer — fully functional onboarding flow and AI-powered investment dashboard",
-      "100+ user interviews across the Training Academy onboarding: surfaced module-by-module friction points and delivered structured UX reports that directly shaped platform improvements",
-      "Investigated and scoped MCP tool integration to connect Capitol AI with external platforms. Competitive analysis against n8n, CrewAI, Langdock, and Lindy with a full differentiation strategy",
+    stats: [
+      { value: "3", label: "Consecutive engagements", note: "Co-PM to Head PM to Strategic Lead" },
+      { value: "100+", label: "User interviews run", note: "Training Academy onboarding audit" },
+      { value: "1", label: "Working demo shipped", note: "Stockflow Tracker proof-of-concept" },
+      { value: "4", label: "Competitors benchmarked", note: "n8n, CrewAI, Langdock, Lindy" },
     ],
     images: [
       { src: "/capitol-ai-imgs/recap_image8.png", contain: true },         // 0 - Cappy chatbot
@@ -288,30 +299,36 @@ void loop() {
     sections: [
       {
         heading: "The Client and the Problem",
+        takeaway: "An impressive AI workflow platform with a steep onboarding and no clear identity in a crowded market.",
         body: "Capitol AI is a YC-backed startup building an enterprise AI workflow composer: a platform that lets teams build on live data, chain multi-agent reasoning, and generate layout-first outputs like slide decks, spreadsheets, and reports. The platform was technically impressive, but getting new users to that first moment of value was genuinely hard. The onboarding was steep, the use cases weren't obvious, and the product didn't yet have a clear identity in a crowded market of tools like n8n, CrewAI, and Langdock. My role across three engagements was to close those gaps.",
       },
       {
         heading: "Engagement 1: Use Cases, Workflows & Stockflow Tracker",
+        takeaway: "Co-led a working proof-of-concept demo, Stockflow Tracker, to show the platform exactly what it could power.",
         body: "The first engagement started with a question: what should Capitol AI actually be used for? We brainstormed and scoped 8+ use cases: a LinkedIn networking tool, a healthcare assistant, a casing prep tool, an exam simulator, and more. For each, we built wireframes and mockups. Then we went further. I co-led the design and development of Stockflow Tracker with my Co-PM as a proof-of-concept demo to show Capitol AI exactly what their Workflow Composer platform could power. I owned the overall UI design, onboarding flow architecture, and Cappy chatbot integration. My Co-PM and I split the build, collaborated on the dashboard logic and data layer, and shipped a working frontend. Stock data and AI responses are simulated for demo purposes. We also built the Capitol AI workflows behind it: a stock research agent, a contact reminder tool, and a LinkedIn job finder. Try the demo below.",
         liveDemo: true,
       },
       {
         heading: "Cappy: Designing the Capitol AI Chatbot",
+        takeaway: "Designed Cappy, a chatbot persona, so onboarding felt like talking to someone instead of reading docs.",
         body: "One of the most distinct things we built was Cappy, the Capitol AI chatbot. I designed Cappy as a character — a friendly blue robot persona that would give the platform a human face and make the onboarding feel less like reading documentation and more like getting help from someone who knew the product. Cappy was integrated into the Stockflow Tracker as the primary interface for market questions and portfolio guidance. The idea was simple: if a user doesn't know where to start, give them something they can just talk to.",
         images: [0],
       },
       {
         heading: "Engagement 2: Onboarding UX & Training Academy",
+        takeaway: "100+ interviews on the Training Academy led to one recommendation: segment users by skill level from screen one.",
         body: "For the second engagement I moved into Head PM. Capitol AI had built a Training Academy to walk new users through the platform, and we ran 100+ user interviews to evaluate it module by module. The findings were detailed and structural: users felt overwhelmed by the volume of content, the audio felt robotic, the interactive and video portions were redundant, and expert vs. beginner users needed completely different paths. We delivered module-by-module UX reports, bug documentation, a full user manual, and a document of use case ideas to help the team prioritize. The central recommendation: segment users upfront so the experience matched their skill level from the first screen.",
         images: [2, 1],
       },
       {
         heading: "Engagement 3: AI Workflows & Differentiation Strategy",
+        takeaway: "Every competitor converged on the same raw capability — the differentiator had to be ease of entry.",
         body: "As Strategic Lead on the third engagement, the work got more technical. We built complex AI workflows directly on the Capitol AI platform: a LinkedIn job finder, a resume improver with live web search, a connection outreach reminder tool, and a casing prep agent. We also investigated MCP tool integration, scoping how Capitol AI could let users connect to external platforms with a single connection. On the strategy side, we ran a competitive analysis against n8n, CrewAI, Langdock, and Lindy. Every competitor was converging on the same raw capability. The differentiator had to be ease of entry for non-technical users, and we built the recommendations around that.",
         images: [3, 4],
       },
       {
         heading: "What I Took Away",
+        takeaway: "Technically impressive doesn't mean immediately usable — you simplify the first experience, not the product.",
         body: "Capitol AI was the project that made it click for me: technically impressive does not mean immediately usable. The Workflow Composer could do things most enterprise tools couldn't. But none of that mattered if someone felt lost in the first five minutes. Every engagement came back to the same question: how do you make something powerful feel approachable? You don't simplify the product. You simplify the first experience. That's what the Stockflow demo was showing, what Cappy was solving for, what the Training Academy research was fixing, and what the differentiation strategy was protecting.",
       },
     ],
@@ -324,18 +341,18 @@ void loop() {
     coverImage: "/pff-imgs/ACG X PFF Card Cover.png",
     category: "CONSULTING / PM",
     tags: ["Product Management", "UX Research", "GTM Strategy", "Sports Analytics", "Figma"],
-    blurb: "3 consecutive engagements with a $160M NFL analytics partner. Progressed from analyst to Head PM, running 100+ user interviews, owning GTM strategy, and driving 3x DAU and 3x retention on the Player Prop Tool launch.",
-    context: "Pro Football Focus (PFF) is trusted by all 32 NFL teams and 100 NCAA teams. Engaged through Ascend Consulting Group across three consecutive projects. Served as Head PM and sole client POC for the second and third engagements, managing around 10 analysts per project and owning all deliverables. Primary contacts included Marty Styles (VP of Product), Raj Kapoor (Principal Product Manager, Betting & Consumer), and Channing Johnson (Senior Product Manager).",
+    intro: "3 consecutive engagements with a $160M NFL analytics partner, trusted by all 32 NFL teams and 100 NCAA teams. Progressed from analyst to Head PM and sole client POC, running 100+ user interviews and driving 3x DAU and 3x retention on the Player Prop Tool launch.",
     techStack: [],
     clientQuote: {
       text: "Listen guys, we've never been able to iterate a product so quickly with this level of detail and confidence. My board is really really happy with what we came up with together which means everyone is happy. I can't thank you all enough.",
       author: "Marty Styles",
       role: "VP of Product, Pro Football Focus",
     },
-    impact: [
-      "3x DAU and 3x Retention post-launch: 100+ Gen Z user interviews surfaced the exact friction points blocking adoption and shaped every UX decision in the Player Prop Tool",
-      "Promoted from analyst to Head PM in one engagement cycle: earned sole client POC status for Projects 2 and 3 based on the quality of engagement 1 deliverables",
-      "3 consecutive engagements at a $160M company: PFF re-engaged Ascend for each project, expanding scope every time from UXR to full GTM strategy to a ground-up product rebuild",
+    stats: [
+      { value: "3x", label: "Daily users and retention", note: "Post-launch, Player Prop Tool" },
+      { value: "100+", label: "User interviews run", note: "Surfaced the friction blocking adoption" },
+      { value: "3", label: "Consecutive engagements", note: "Analyst to Head PM, sole client POC" },
+      { value: "$160M", label: "Client company", note: "Pro Football Focus" },
     ],
     images: [
       { src: "/pff-imgs/pff-player-props.png", contain: true },
@@ -346,21 +363,25 @@ void loop() {
     sections: [
       {
         heading: "The Client and the Problem",
+        takeaway: "Expert-grade data overwhelmed newcomers who didn't know what a \"PFF grade\" even meant.",
         body: "PFF is the most data-rich football analytics platform in the industry, trusted by every NFL team. That depth was also their biggest challenge with a new product: the Player Prop Tool was built for experts, but a fast-growing share of their audience were casual bettors who didn't know what \"PFF grade\" meant. Three things needed fixing. The data density was overwhelming for newcomers, the value prop wasn't landing in a crowded sports betting market, and mobile-web engagement was high but the experience wasn't built for it. My first engagement was as an analyst: running user interviews and focus groups to name these friction points and turn them into a structured UXR report.",
         images: [0, 1],
       },
       {
         heading: "Shaping PFF's Player Prop Tool",
+        takeaway: "Promoted to Head PM; the research shaped a product that made the data feel human without losing expert depth.",
         body: "For the second engagement I was promoted to Head PM and became the main point of contact with Marty Styles, Raj Kapoor, and Channing Johnson on PFF's product team. The user interviews kept surfacing the same wall: terms like \"edge,\" \"cover probability,\" and even \"PFF grade\" were consistently confusing to newcomers who made up a growing share of PFF's audience. That research shaped everything. Slide decks, Figma customer journey flows, and new engagement concepts all came back to making the data feel human without losing what made PFF valuable to experienced users. Marty's exact words after launch: \"If we did not do this work the right way, I feel like that would have lost the day for us.\"",
         images: [2],
       },
       {
         heading: "Fantasy Football Product Revamp",
+        takeaway: "Scrapped the existing fantasy product entirely and rebuilt a live draft assistant from scratch.",
         body: "For the third engagement, PFF tasked us with overhauling their fantasy product. After a thorough audit, we made the strategic call to scrap the existing product entirely and build a live fantasy draft assistant from scratch. The research process was rigorous: user interviews and survey collection surfaced concrete bugs and pain points, while running our own internal fantasy league gave us firsthand experience with the gaps in the product. Sitting in a live draft and using PFF's analyzer to make picks was genuinely a lot of fun, and it made the flaws obvious in a way no survey could. We also conducted a CBA analysis weighing multiple potential price points to determine where PFF could position the product competitively without leaving money on the table. The central design question across all of it: where is the line between a casual fantasy player who needs guidance and a competitive player who wants every data point PFF offers?",
         images: [3],
       },
       {
         heading: "What I Took Away",
+        takeaway: "The best data in the world doesn't matter if the user doesn't understand it — presentation is the balance.",
         body: "Honestly, one of the coolest moments of this whole project was pulling up the Player Prop Tool after launch and seeing our research actually in the product. Features we'd debated in team calls, UX decisions shaped by interviews I ran, it was all right there. That feeling made everything click for me in a way that no deliverable really could. The big thing I learned: you can have the best data in the world, but if your user doesn't understand it, it doesn't matter. PFF had unreal analytics. The challenge in both products was making them feel accessible without losing the depth that experts rely on. Serving beginners and power users at the same time isn't a compromise, it's a product decision. The data doesn't change. The presentation does. That's the balance.",
       },
     ],
@@ -374,13 +395,12 @@ void loop() {
     coverPosition: "center 65%",
     category: "ML / AI",
     tags: ["TensorFlow", "Keras", "CNN", "Python", "imgaug"],
-    blurb: "Solved out-of-distribution generalization in a chest X-ray CNN, lifting field accuracy from 74.7% to 98.8% by engineering rotation and rendering-shift augmentation into the training pipeline. No new labeled data required.",
-    context: "Built during the MIT Inspirit AI Program, a 10-week research intensive mentored by MIT graduate students. Collaborated with a global team of 6 students to design, train, and harden a CNN for pneumonia classification from chest X-ray images.",
+    intro: "Solved out-of-distribution generalization in a chest X-ray CNN, lifting field accuracy from 74.7% to 98.8% by engineering rotation and rendering-shift augmentation into the training pipeline. No new labeled data required. Built during the MIT Inspirit AI Program, a 10-week research intensive, with a global team of 6 students.",
     techStack: ["TensorFlow", "Keras", "NumPy", "Scikit-Learn", "imgaug", "Matplotlib", "Seaborn"],
-    impact: [
-      "+24.1 pp generalization lift: augmented CNN recovered from 74.7% to 98.8% avg. field accuracy",
-      "6x augmented training corpus: combine_data pipeline stacked original + 4 rotation variants + 1 rendering-shift variant, growing training data 6x without new labeled data",
-      "5-run statistical benchmark: eliminated stochastic initialization noise; reported avg. replaces any single lucky run",
+    stats: [
+      { value: "+24.1pp", label: "Field accuracy gain", note: "74.7% to 98.8% avg., 5-run benchmark" },
+      { value: "6x", label: "Training corpus growth", note: "No new labeled data required" },
+      { value: "5", label: "Run statistical benchmark", note: "Eliminates stochastic init noise" },
     ],
     images: [
       { src: "/notebook-imgs/s3_cell22_img12.png", caption: "Clean training X-ray (upright, color-normalized)" },
@@ -391,11 +411,13 @@ void loop() {
     sections: [
       {
         heading: "The Problem: Domain Drift",
+        takeaway: "A model trained only on clean X-rays learned rendering-specific features that didn't generalize to the field.",
         body: "The baseline CNN achieved ~74.7% accuracy on field data: X-rays from a different hospital's machine with lower contrast rendering and randomized orientation artifacts. Trained only on clean, high-contrast, upright images, the model learned rendering-specific features that failed to generalize.",
         images: [0, 1],
       },
       {
         heading: "Data Engineering and Pipeline Strategy",
+        takeaway: "Grew the training corpus 6x with rotation and rendering-shift augmentation instead of collecting new labeled data.",
         body: "Rather than acquiring new labeled field data, I built custom rotate, grayscale, and combine_data functions using Keras and imgaug to address both sources of domain drift. Four targeted spatial transforms tackled orientation variance; a rendering-shift variant synthesized lower-contrast images matching the field data's visual distribution. All six versions were concatenated into a single corpus, growing training data 6x without any new labels.",
         code: `# Build rotation- and grayscale-augmented invariant dataset
 train_data_rotated_neg20 = rotate(train_data, rotate=-20)
@@ -418,6 +440,7 @@ all_data, all_labels = combine_data(
       },
       {
         heading: "Validation Framework and Benchmarking",
+        takeaway: "Run-to-run variance was 8-12 points, so a single accuracy number was unreliable without a 5-run average.",
         body: "Because Keras re-randomizes weight initialization on every CNNClassifier() call, a single run's accuracy is unreliable. Variance across runs was 8–12 percentage points. A strict 5-run loop was required to compute a statistically stable mean field accuracy.",
         code: `average_accuracy = 0.0
 
@@ -447,14 +470,13 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     coverImage: "/engr100-imgs/final-design.png",
     category: "HARDWARE / EMBEDDED",
     tags: ["Arduino", "C++", "CAD", "Onshape", "Embedded Systems", "Sensors"],
-    blurb: "Designed and built a real-time bidirectional people counter using dual ultrasonic sensors and an Arduino, 3D-printed into a door-frame housing. Detects entry vs. exit via order of occlusion. No QR codes, no Google Forms, no way to fake it.",
-    context: "Built as a semester-long team design project at the University of Michigan. The team of five identified a real problem raised directly by our professor: the existing QR-code attendance system was trivially gameable. Students would share the Google Form link with friends who never showed up. The goal was a physical device that counted people entering and exiting a room accurately, automatically, and without any digital bypass.",
+    intro: "Designed and built a real-time bidirectional people counter using dual ultrasonic sensors and an Arduino, 3D-printed into a door-frame housing. Detects entry vs. exit via order of occlusion. No QR codes, no Google Forms, no way to fake it. Built as a semester-long team design project at Michigan, after our professor flagged the existing QR-code system as trivially gameable.",
     techStack: ["Arduino C++", "Ultrasonic Sensors", "Onshape (CAD)", "3D Printing", "MATLAB"],
     clientQuote: null,
-    impact: [
-      "98% counting accuracy across repeated lecture hall trials: dual-sensor order-of-occlusion logic distinguishes entry from exit across varied walking speeds and environments",
-      "Under $40 in parts, fully self-contained: 3D-printed case mounts flush on a door frame, runs on battery, no external infrastructure needed",
-      "Closed the cheating loophole: physical presence at the sensor is required, no link-sharing, no form-forwarding, no proxy attendance",
+    stats: [
+      { value: "98%", label: "Counting accuracy", note: "Across repeated lecture hall trials" },
+      { value: "<$40", label: "Total part cost", note: "Fully self-contained, battery powered" },
+      { value: "0", label: "Ways to fake it", note: "Physical presence required at the sensor" },
     ],
     images: [
       { src: "/engr100-imgs/schematic.png", contain: true },
@@ -464,24 +486,29 @@ print(f"\\nAvg. Field Accuracy: {average_accuracy:.4f}")`,
     sections: [
       {
         heading: "The Problem",
+        takeaway: "QR-code attendance was trivially gameable: one scan, shared in a group chat, got ten people credit.",
         body: "Our professor flagged it in lecture: students were sharing the Google Form link with friends who never attended. QR-code attendance is trivially gameable. One person scans, shares the link in a group chat, and ten people get credit for showing up. We were tasked with building something physical that actually required you to be there.",
       },
       {
         heading: "Design Process",
+        takeaway: "Compared infrared, vision, pressure mats and ultrasonic ranging — landed on dual-sensor order-of-occlusion.",
         body: "We worked through an objectives tree, a morphological chart, and a numerical evaluation matrix to compare approaches: infrared beams, camera-based vision, pressure mats, and ultrasonic ranging all made the list. We landed on a dual-sensor ultrasonic system that determines direction of travel based on which sensor is occluded first. The order-of-occlusion approach is robust: it does not need image processing, it works in any lighting condition, and the logic is straightforward to implement on an Arduino.",
         images: [1],
       },
       {
         heading: "Hardware and Wiring",
+        takeaway: "Two ultrasonic sensors on a 3D-printed door-frame bracket; the firing order tells you the direction of travel.",
         body: "I was responsible for wiring the Arduino and all hardware integration. The device uses two ultrasonic sensors mounted on a 3D-printed bracket that attaches to the side of a door frame, using the opposite frame as a backstop. Each sensor pings independently. When someone walks through, the sensors fire in sequence and the order tells you which direction they are going. I wired both sensors to the Arduino's digital pins, handled the power routing, and ran hardware-level testing to confirm sensor responsiveness across different distances and angles.",
         images: [0],
       },
       {
         heading: "Programming and Logic",
+        takeaway: "An angled-sensor prototype was more precise but too complex to program, so we pivoted to the simpler side-mount design.",
         body: "The firmware is written in Arduino C++. The core logic: poll both sensors in a tight loop, track which one detects an object first, apply a timing window to debounce and reject false positives, then increment or decrement the running count. We also added physical buttons to manually adjust the count if needed, a 4-digit display showing the live total, and low-battery detection. An earlier prototype had the sensors angled downward from above the door frame, more precise for varying speeds, but the programming complexity made us pivot to the side-mount design which hit all functional requirements with a simpler implementation.",
       },
       {
         heading: "Testing and Results",
+        takeaway: "98% counting accuracy across repeated lecture hall trials, on a battery-powered unit under $40 in parts.",
         body: "We ran systematic accuracy tests across multiple environments: a standard interior door, a wider hallway entry, and varied walking speeds from slow to brisk. Across repeated lecture hall trials the device hit 98% counting accuracy, consistently distinguishing entry from exit, on a self-contained battery-powered unit built for under $40 in parts. Battery life and sensor range were also evaluated. The final design met every requirement initialized at the start of the project.",
         images: [2],
         videos: [
