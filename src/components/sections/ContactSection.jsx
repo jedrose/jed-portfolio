@@ -1,11 +1,8 @@
 import Header from "../shared/Header";
-import { PF, SANS, CONTACT_LINKS } from "../../data/content";
+import Page from "../shared/Page";
+import { CONTACT_LINKS } from "../../data/content";
+import { C } from "../../theme";
 
-const DARK = "#0d1117";
-const CARD = "#161b22";
-const BORDER = "#21262d";
-const TEXT_PRIMARY = "#e6edf3";
-const TEXT_MUTED = "#8b949e";
 
 const ICONS = {
   EMAIL: (
@@ -36,10 +33,10 @@ const ICONS = {
 
 export default function ContactSection({ color, onClose, onNavigate }) {
   return (
-    <div style={{ position: "fixed", inset: 0, background: DARK, overflowY: "auto", zIndex: 50, fontFamily: SANS }}>
-      <Header title="CONTACT.EXE" color={color} onClose={onClose} activeId="contact" onNavigate={onNavigate} />
+    <Page color={color}>
+      <Header title="CONTACT.EXE" onClose={onClose} activeId="contact" onNavigate={onNavigate} />
       <div style={{ maxWidth: 600, margin: "0 auto", padding: "2.5rem clamp(1rem, 5vw, 2.5rem) 5rem" }}>
-        <p style={{ fontSize: 16, color: TEXT_MUTED, lineHeight: 1.85, marginBottom: "2.75rem", letterSpacing: "0.01em" }}>
+        <p style={{ fontSize: 16, color: C.muted, lineHeight: 1.85, marginBottom: "2.75rem", letterSpacing: "0.01em" }}>
           Open to internships, defense tech, hardware, and product roles. Always down to talk MDT or interesting projects.
         </p>
 
@@ -47,51 +44,31 @@ export default function ContactSection({ color, onClose, onNavigate }) {
           {CONTACT_LINKS.map(l => (
             <a
               key={l.label}
+              className="card card-link"
               href={l.href}
               target="_blank"
               rel="noreferrer"
               aria-label={`${l.label}: ${l.display}`}
-              style={{
-                display: "flex", alignItems: "center", gap: 16,
-                padding: "1.125rem 1.375rem",
-                background: CARD,
-                border: `1px solid ${BORDER}`,
-                borderRadius: 10,
-                textDecoration: "none",
-                transition: "border-color 0.2s ease-out, background 0.2s ease-out, transform 0.15s ease-out",
-                cursor: "pointer",
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = color;
-                e.currentTarget.style.background = `${color}0f`;
-                e.currentTarget.style.transform = "translateY(-1px)";
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = BORDER;
-                e.currentTarget.style.background = CARD;
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-              onMouseDown={e => { e.currentTarget.style.transform = "scale(0.98)"; }}
-              onMouseUp={e => { e.currentTarget.style.transform = "translateY(-1px)"; }}
+              style={{ display: "flex", alignItems: "center", gap: 16, padding: "1.125rem 1.375rem" }}
             >
               <div style={{
-                width: 40, height: 40, borderRadius: 8, flexShrink: 0,
+                width: 40, height: 40, flexShrink: 0,
                 background: `${color}18`, border: `1px solid ${color}44`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: color,
+                color,
               }}>
                 {ICONS[l.label] || null}
               </div>
-              <div>
-                <div style={{ fontFamily: PF, fontSize: 6, color, letterSpacing: "0.12em", marginBottom: 5 }}>{l.label}</div>
-                <div style={{ fontSize: 14, color: TEXT_PRIMARY, fontWeight: 500, letterSpacing: "0.01em" }}>{l.display}</div>
+              <div style={{ minWidth: 0 }}>
+                <div className="px" style={{ color, marginBottom: 6 }}>{l.label}</div>
+                <div style={{ fontSize: 15, color: C.text, fontWeight: 500, letterSpacing: "0.01em", overflowWrap: "anywhere" }}>{l.display}</div>
               </div>
-              <div style={{ marginLeft: "auto", color: "#374151", fontSize: 14, fontWeight: 600 }}>→</div>
+              <div className="px" aria-hidden="true" style={{ marginLeft: "auto", color: C.dim }}>&gt;</div>
             </a>
           ))}
         </div>
 
       </div>
-    </div>
+    </Page>
   );
 }
