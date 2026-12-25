@@ -28,7 +28,7 @@ export const ALL_PROJECTS = [
       featured: true,
       title: "Pocket Radar",
       year: "Fall 2026 - Now",
-      tags: ["ESP32-C6","C++","mmWave Radar","Embedded","I2C"],
+      tags: ["ESP32-C6","C++","mmWave Radar","Embedded","I2C","CAD"],
       status: "IN PROGRESS",
       desc: "A real-life take on the Call of Duty Heartbeat Sensor. A palm-sized 60 GHz radar that tracks people as live dots on a sweeping OLED screen, and reads heart and breathing rate when you sit still. XIAO ESP32-C6, Seeed MR60BHA2, U8g2. A handheld case with an RF-tuned radar window is designed and next to print.",
     },
