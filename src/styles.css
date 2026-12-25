@@ -1,0 +1,675 @@
+/* Global styles. Colors and fonts mirror src/theme.js. */
+
+:root {
+  --bg-deep: #080c10;
+  --bg:      #0d1117;
+  --card:    #161b22;
+  --border:  #21262d;
+  --text:    #e6edf3;
+  --muted:   #8b949e;
+  --dim:     #6e7681;
+  --amber:   #fbbf24;
+  --accent:  #60a5fa;
+  --line:    #2d343d;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-sans:  'Space Grotesk', 'Helvetica Neue', sans-serif;
+  --font-mono:  'Space Mono', ui-monospace, 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { background: var(--bg-deep); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Type ─────────────────────────────────────────────────────────── */
+
+/* Pixel font: 10px is the floor on pages */
+.px {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.px-lg { font-size: 12px; }
+
+/* Small metadata: years, captions, status */
+.meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+/* Pixel frame: four hard shadows instead of a border, so the corners come out notched
+   like a sprite. Set --edge to recolor it. */
+.card, .btn, .thumb {
+  --edge: var(--line);
+  --frame: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--frame);
+}
+.card:focus-visible, .btn:focus-visible, .thumb:focus-visible { outline-offset: 5px; }
+
+/* Tags and skill lists: one run of text split by slashes, not a row of chips */
+.tags {
+  --slash: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  margin-left: calc(-1 * var(--slash));
+  clip-path: inset(0 0 0 var(--slash));
+}
+.tags > * { white-space: nowrap; }
+.tags > *::before {
+  content: "/";
+  display: inline-block;
+  width: var(--slash);
+  text-align: center;
+  font-weight: 400;
+  color: var(--dim);
+}
+.tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+/* Live status: a blinking pixel and a label */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--amber);
+}
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+
+/* ── Section pages ────────────────────────────────────────────────── */
+
+/* Same floor grid as the arcade room, with the section's color glowing from the top */
+.page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background:
+    radial-gradient(900px 340px at 50% -90px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--bg);
+}
+
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 0.75rem clamp(1rem, 5vw, 2.5rem);
+  background: rgba(13, 17, 23, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 1px 20px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+/* CRT scanlines */
+.hdr::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.18) 3px, rgba(0,0,0,0.18) 4px);
+}
+.hdr-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.hdr-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.hdr-nav { margin-left: auto; }
+
+.sec-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+  color: var(--accent);
+}
+.sec-label::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.sec-label::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent) 2px, transparent 2px) 0 0 / 8px 2px repeat-x;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--card);
+}
+.btn:hover { --edge: var(--accent); color: var(--accent); }
+.btn:active { transform: translate(1px, 1px); }
+/* Solid button with a pixel bevel that flips when pressed */
+.btn-primary {
+  --edge: var(--accent);
+  color: #0d1117;
+  background: var(--accent);
+  box-shadow: var(--frame), inset -3px -3px 0 0 rgba(0,0,0,0.24), inset 3px 3px 0 0 rgba(255,255,255,0.28);
+}
+.btn-primary:hover { color: #0d1117; filter: brightness(1.12); }
+.btn-primary:active { box-shadow: var(--frame), inset 3px 3px 0 0 rgba(0,0,0,0.24), inset -3px -3px 0 0 rgba(255,255,255,0.28); }
+.btn-quiet {
+  --edge: color-mix(in srgb, var(--accent) 35%, transparent);
+  min-height: 36px;
+  padding: 0 12px;
+  color: var(--muted);
+  background: none;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────── */
+
+.card { background: var(--card); }
+.card-link { cursor: pointer; text-decoration: none; }
+/* Selected: the frame lights up and the card throws a hard pixel shadow */
+.card-link:hover {
+  --edge: var(--accent);
+  box-shadow: var(--frame), 7px 7px 0 0 color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.card-link:active { transform: translate(2px, 2px); box-shadow: var(--frame), 3px 3px 0 0 color-mix(in srgb, var(--accent) 28%, transparent); }
+
+/* ── Section nav ──────────────────────────────────────────────────── */
+
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.navbar--floating {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  z-index: 30;
+  background: rgba(13, 17, 23, 0.93);
+  border: 2px solid var(--line);
+  box-shadow: 6px 6px 0 0 rgba(0,0,0,0.45);
+}
+.nav-tab {
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--tab) 30%, transparent);
+}
+.nav-tab:hover,
+.nav-tab[aria-current="page"] { border-color: var(--tab); color: var(--tab); }
+.nav-tab[aria-current="page"] { background: color-mix(in srgb, var(--tab) 14%, transparent); }
+.nav-tab:focus-visible { outline-color: var(--tab); }
+
+/* ── Phone lobby ──────────────────────────────────────────────────── */
+
+.m-lobby {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(0,0,0,0.55) 100%),
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+}
+.m-lobby-title {
+  font-size: clamp(13px, 4vw, 18px);
+  color: var(--text);
+  text-align: center;
+  text-shadow: 0 0 24px rgba(255,255,255,0.35);
+}
+.m-lobby-sub {
+  margin-top: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.m-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 14px 12px;
+  justify-content: center;
+}
+.m-cab {
+  display: block;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-cab:active { transform: scale(0.96); }
+
+@keyframes blink { 50% { opacity: 0; } }
+.blink { animation: blink 1s steps(1) infinite; }
+
+/* ── Phones ───────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  /* Navigation becomes a single row of four equal tabs */
+  .navbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+  }
+  .nav-tab {
+    min-height: 40px;
+    padding: 0;
+    font-size: 9px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .navbar--floating {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    transform: none;
+    max-width: none;
+    width: auto;
+  }
+  /* Section headers: BACK + title on top, tabs full-width below */
+  .hdr-nav { margin-left: 0; flex-basis: 100%; }
+}
+@media (max-width: 350px) {
+  .nav-tab { font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Projects page ────────────────────────────────────────────────── */
+
+/* Lead projects: image beside the write-up, stacked on phones */
+.feat {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  overflow: hidden;
+}
+.feat-img {
+  position: relative;
+  overflow: hidden;
+  min-height: 260px;
+  background: #010409;
+  border-right: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.feat-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feat-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.5rem 1.625rem;
+}
+@media (max-width: 640px) {
+  .feat { grid-template-columns: 1fr; }
+  .feat-img {
+    min-height: 0;
+    height: 190px;
+    border-right: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .feat-body { padding: 1.25rem 1.375rem; }
+}
+
+/* Summary-only cards (no case study): flat, so they don't read as clickable */
+.card-flat {
+  background: transparent;
+  box-shadow: none;
+  border: 2px dotted var(--line);
+}
+
+/* ── About page ───────────────────────────────────────────────────── */
+
+.thumb {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--card);
+}
+.thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.thumb:hover { --edge: var(--accent); }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(3, 5, 8, 0.94);
+  font-family: var(--font-sans);
+}
+.lightbox img {
+  max-width: min(100%, 1100px);
+  max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
+  object-fit: contain;
+  border: 2px solid var(--line);
+}
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ── Project page, lean format ────────────────────────────────────── */
+
+/* One row per section: number, heading, one-line takeaway, and a toggle for the detail */
+.fold { border-top: 1px solid var(--border); }
+.fold:last-of-type { border-bottom: 1px solid var(--border); }
+.fold-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 1.25rem 0;
+  font-family: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.fold-head:not([aria-expanded]) { cursor: default; }
+.fold-num {
+  flex-shrink: 0;
+  width: 28px;
+  padding-top: 5px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--accent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.fold-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  transition: color 0.15s;
+}
+.fold-head[aria-expanded]:hover .fold-title { color: var(--accent); }
+.fold-takeaway {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.fold-toggle {
+  flex-shrink: 0;
+  padding-top: 5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Detail and pictures line up under the heading, not under the number */
+.fold-indent { padding-left: 44px; }
+@media (max-width: 600px) {
+  .fold-head { gap: 12px; }
+  .fold-indent { padding-left: 0; }
+  .fold-toggle { display: none; }
+  .fold-head[aria-expanded] .fold-title::after {
+    content: " +";
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .fold-head[aria-expanded="true"] .fold-title::after { content: " −"; }
+}
+
+/* ── Score tally ──────────────────────────────────────────────────── */
+
+/* Headline numbers as an arcade score table: name, dotted leader, score. No boxes. */
+.tally { margin: 0; }
+.tally-head,
+.tally-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.tally-head {
+  padding-bottom: 6px;
+  color: var(--dim);
+}
+.tally-row {
+  --row: var(--accent);
+  padding: 10px 0;
+}
+.tally-name {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.tally-name b { font-weight: 600; }
+.tally-note { color: var(--muted); font-size: 14px; }
+.tally-rank {
+  flex-shrink: 0;
+  width: 46px;
+  padding-bottom: 4px;
+  color: var(--row);
+}
+.tally-head .tally-rank { padding-bottom: 0; color: inherit; }
+/* Leader: square pixel dots running out to the score */
+.tally-dots {
+  flex: 1;
+  min-width: 18px;
+  height: 2px;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--row) 45%, var(--line)) 2px, transparent 2px) 0 0 / 8px 2px repeat-x;
+}
+.tally-score {
+  flex-shrink: 0;
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--row);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--row) 55%, transparent);
+}
+@media (max-width: 600px) {
+  .tags > * { white-space: normal; }
+  .tally-name { font-size: 15px; gap: 10px; }
+  .tally-rank { width: 40px; }
+  .tally-score { font-size: 14px; line-height: 1.7; }
+}
+
+/* ── Screen frame ─────────────────────────────────────────────────── */
+
+/* A monitor bezel for embedded things (the resume PDF, live demos): title strip on top, content below */
+.screen {
+  border: 2px solid var(--line);
+  background: var(--bg-deep);
+  box-shadow: 8px 8px 0 0 rgba(0,0,0,0.4);
+}
+.screen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--line);
+  color: var(--accent);
+}
+.screen-bar .status { color: var(--muted); }
+.screen-bar .status::before { background: var(--accent); }
+
+/* ── Classic project page ─────────────────────────────────────────── */
+
+/* Results as a bonus tally: a pixel plus and a line, split by dotted rules */
+.plus-list { list-style: none; }
+.plus-list li {
+  display: flex;
+  gap: 14px;
+  padding: 13px 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  background: linear-gradient(90deg, var(--line) 2px, transparent 2px) 0 100% / 8px 2px repeat-x;
+}
+.plus-list li:last-child { background: none; }
+.plus-list li::before {
+  content: "+";
+  flex-shrink: 0;
+  padding-top: 5px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--accent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Client quote as a game dialogue box: speaker's name plate on the frame, a cursor waiting at the end */
+.dialog {
+  --edge: var(--accent);
+  position: relative;
+  margin: 2.25rem 0 0;
+  padding: 1.75rem 1.5rem 1.5rem;
+  background: var(--card);
+  box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge),
+              8px 8px 0 0 color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.dialog-name {
+  position: absolute;
+  top: -9px;
+  left: 14px;
+  padding: 0 8px;
+  color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 -2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge);
+}
+.dialog blockquote {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text);
+}
+.dialog-role { margin-top: 14px; color: var(--muted); }
+.dialog-next {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.code-block {
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  background: #010409;
+  border: 2px solid var(--line);
+}
+.code-block pre {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.75;
+  white-space: pre;
+  color: var(--text);
+}
+
+/* ── Portrait ─────────────────────────────────────────────────────── */
+
+.avatar {
+  --edge: var(--accent);
+  display: block;
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  box-shadow: 0 -3px 0 0 var(--edge), 0 3px 0 0 var(--edge), -3px 0 0 0 var(--edge), 3px 0 0 0 var(--edge),
+              10px 10px 0 0 color-mix(in srgb, var(--accent) 25%, transparent);
+}
