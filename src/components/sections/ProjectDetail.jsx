@@ -73,6 +73,15 @@ export default function ProjectDetail({ project, onBack, onNavigate }) {
           {project.tags.map(t => <span key={t} className="tag" style={{ fontSize: 13 }}>{t}</span>)}
         </div>
 
+        {/* Live site link - only shown when project has one */}
+        {project.siteUrl && (
+          <div style={{ marginBottom: "2rem" }}>
+            <a className="btn btn-primary" href={project.siteUrl} target="_blank" rel="noreferrer">
+              {project.siteLabel || "VISIT SITE"} &gt;
+            </a>
+          </div>
+        )}
+
         {/* GitHub link - only shown when project has one */}
         {project.githubUrl && (
           <div style={{ marginBottom: "2rem" }}>
@@ -216,7 +225,7 @@ function SectionMedia({ section: s, project, color: c }) {
       {s.images && s.images.length > 0 && (
         <div style={{
           display: "grid",
-          gridTemplateColumns: s.images.length === 1 ? "1fr" : "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+          gridTemplateColumns: s.images.length === 1 ? "1fr" : `repeat(auto-fit, minmax(min(100%, ${s.imageMin || 260}px), 1fr))`,
           gap: "0.875rem",
           marginBottom: "1.25rem",
         }}>
@@ -238,7 +247,8 @@ function SectionMedia({ section: s, project, color: c }) {
                 border: `1px solid ${BORDER}`,
                 overflow: "hidden",
                 // Side-by-side images share a fixed-height box, or the section's own
-                // `imageAspect` (e.g. "4 / 3") when the default leaves empty bands
+                // `imageAspect` (e.g. "4 / 3") when the default leaves empty bands.
+                // `imageMin` narrows the columns (phone screenshots fit four across)
                 height: isPaired ? (s.imageAspect ? "auto" : "clamp(240px, 50vw, 380px)") : (img.contain ? "auto" : 220),
                 aspectRatio: isPaired ? s.imageAspect : undefined,
                 minHeight: !isPaired && img.contain ? 180 : undefined,
