@@ -182,14 +182,6 @@ export const DEEP_PROJECTS = [
         imageMin: 140,
       },
       {
-        heading: "Who Built What",
-        takeaway: "Two people. I own the user journey, sign-in, notifications and App Store releases. Davinchi owns scoring and design direction.",
-        body: [
-          "My side is everything between opening the app and playing a game: sign-in with Apple, Google or an email code, the path through a game night, push notifications, and getting builds through App Review. I also run the App Store releases and the social accounts.",
-          "Davinchi decides the scoring rules and the design and UI direction. We both write code across the app, and most changes go through a pull request the other one can read.",
-        ],
-      },
-      {
         heading: "Scoring Against the Crowd",
         takeaway: "There is no answer key, so each call is scored by how far it lands from everyone else's, measured in units of how much the crowd disagreed.",
         body: [
