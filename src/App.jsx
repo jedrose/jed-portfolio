@@ -2,13 +2,15 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import BootScreen      from "./components/BootScreen";
 import ArcadeCabinet   from "./components/ArcadeCabinet";
 import Sprite          from "./components/Sprite";
+import MobileLobby     from "./components/MobileLobby";
 import NavBar          from "./components/shared/NavBar";
 import AboutSection    from "./components/sections/AboutSection";
 import ProjectsSection from "./components/sections/ProjectsSection";
 import ResumeSection   from "./components/sections/ResumeSection";
 import ContactSection  from "./components/sections/ContactSection";
 import { createAudioCtx, playSelect } from "./utils/audio";
-import { PF, CABINETS, CAB_POSITIONS, CAB_CY, ROOM_W, ROOM_H, SPEED, DEEP_PROJECTS } from "./data/content";
+import { CABINETS, CAB_POSITIONS, CAB_CY, ROOM_W, ROOM_H, SPEED, DEEP_PROJECTS } from "./data/content";
+import { PF, C } from "./theme";
 
 // Routes live in the URL hash so any page can be linked directly:
 //   #/about  #/projects  #/projects/<project-id>  #/resume  #/contact
@@ -27,8 +29,14 @@ function routeTitle({ section, projectId }) {
   return "Jed Roseman";
 }
 
-function getScale() {
-  return Math.min(window.innerWidth / ROOM_W, window.innerHeight / ROOM_H);
+function getViewport() {
+  const w = window.innerWidth, h = window.innerHeight;
+  return {
+    w, h,
+    scale: Math.min(w / ROOM_W, h / ROOM_H),
+    // Phones in portrait get a tap-first lobby instead of the walkable room
+    compact: w < 700 && h > w,
+  };
 }
 
 export default function App() {
@@ -40,7 +48,8 @@ export default function App() {
   const [spriteDir,     setSpriteDir]     = useState("down");
   const [moving,        setMoving]        = useState(false);
   const [frame,         setFrame]         = useState(0);
-  const [scale,         setScale]         = useState(getScale);
+  const [viewport,      setViewport]      = useState(getViewport);
+  const { scale, compact } = viewport;
 
   const keysRef      = useRef({});
   const posRef       = useRef({ x: ROOM_W/2, y: ROOM_H*0.78 });
@@ -75,7 +84,7 @@ export default function App() {
   useEffect(() => { if (route.section) setBooted(true); }, [route.section]);
 
   useEffect(() => {
-    const onResize = () => setScale(getScale());
+    const onResize = () => setViewport(getViewport());
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -93,7 +102,7 @@ export default function App() {
       keysRef.current[e.code] = e.type === "keydown";
       if (e.type === "keydown" && (e.code === "Enter" || e.code === "Space")) {
         const near = getNear(posRef.current.x, posRef.current.y);
-        if (near && !activeSection) { playSelect(audioRef.current); navigate(near); }
+        if (near && !activeSection && !compact) { playSelect(audioRef.current); navigate(near); }
       }
       if (e.type === "keydown" && e.code === "Escape" && activeSection) navigate(null);
       if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
@@ -101,10 +110,11 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup",   onKey);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keyup", onKey); };
-  }, [booted, getNear, activeSection, navigate]);
+  }, [booted, compact, getNear, activeSection, navigate]);
 
+  // The walk loop only runs while the room is on screen
   useEffect(() => {
-    if (!booted) return;
+    if (!booted || compact) return;
     const loop = ts => {
       if (!lastRef.current) lastRef.current = ts;
       const dt = Math.min((ts - lastRef.current) / 1000, 0.05);
@@ -138,7 +148,7 @@ export default function App() {
     };
     rafRef.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [booted, activeSection, getNear]);
+  }, [booted, compact, activeSection, getNear]);
 
   const activeCab = activeSection ? CABINETS.find(c => c.id === activeSection) : null;
   const close = () => navigate(null);
@@ -148,123 +158,98 @@ export default function App() {
   return (
     <div style={{
       position: "fixed", inset: 0,
-      background: "#080c10",
+      background: C.bgDeep,
       display: "flex", alignItems: "center", justifyContent: "center",
       overflow: "hidden",
     }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
-        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* Phones: navigation becomes a single row of four equal tabs */
-        @media (max-width: 600px) {
-          .navbar {
-            display: grid !important;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px !important;
-            width: 100%;
-          }
-          .navbar button {
-            font-size: 7px !important;
-            letter-spacing: 0.04em !important;
-            padding: 0 2px !important;
-            min-height: 40px !important;
-            white-space: nowrap;
-          }
-          .navbar--floating {
-            left: 12px !important;
-            right: 12px !important;
-            bottom: calc(12px + env(safe-area-inset-bottom)) !important;
-            transform: none !important;
-            max-width: none !important;
-            width: auto !important;
-          }
-          /* Section headers: title + BACK on top, tabs full-width below */
-          .hdr-right { display: contents !important; }
-          .hdr-back { order: 1; margin-left: auto; }
-          .hdr-right > .navbar { order: 2; flex-basis: 100%; }
-          .hdr-nav { margin-left: 0 !important; flex-basis: 100%; }
-        }
-      `}</style>
-
-      {/* Arcade room — scaled to fill viewport */}
-      <div style={{
-        position: "relative",
-        width: ROOM_W,
-        height: ROOM_H,
-        background: "#0d1117",
-        overflow: "hidden",
-        transform: `scale(${scale})`,
-        transformOrigin: "center center",
-        flexShrink: 0,
-      }}>
-
-        {/* Floor grid */}
+      {compact ? (
+        <MobileLobby width={viewport.w} height={viewport.h} onNavigate={goTo} />
+      ) : (
+        /* Arcade room — scaled to fill viewport */
         <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: "linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px)",
-          backgroundSize: "48px 48px",
-        }} />
-
-        {/* Ceiling strip */}
-        <div style={{
-          position: "absolute", top: 0, left: 0, right: 0, height: 20,
-          background: "linear-gradient(#161b22,#0d1117)",
-          borderBottom: "1px solid #21262d",
-        }} />
-
-        {/* Title */}
-        <div style={{
-          position: "absolute", top: 30, left: "50%", transform: "translateX(-50%)",
-          textAlign: "center", pointerEvents: "none", whiteSpace: "nowrap",
+          position: "relative",
+          width: ROOM_W,
+          height: ROOM_H,
+          background: C.bg,
+          overflow: "hidden",
+          transform: `scale(${scale})`,
+          transformOrigin: "center center",
+          flexShrink: 0,
         }}>
-          <div style={{ fontFamily: PF, fontSize: 14, color: "#e6edf3", letterSpacing: "0.12em", textShadow: "0 0 24px #ffffff55" }}>
-            JED ROSEMAN'S VAULT
-          </div>
-          <div style={{ fontFamily: PF, fontSize: 6, color: "#4b5563", marginTop: 10, letterSpacing: "0.12em" }}>
-            WALK UP TO A SCREEN · PRESS ENTER
-          </div>
-        </div>
 
-        {/* Screens */}
-        {CABINETS.map((cab, i) => (
-          <div key={cab.id} style={{ position: "absolute", left: CAB_POSITIONS[i].cx - 100, top: CAB_CY - 130 }}>
-            <ArcadeCabinet
-              cab={cab}
-              near={nearId === cab.id}
-              onEnter={() => { if (!activeSection) goTo(cab.id); }}
-            />
-          </div>
-        ))}
-
-        {/* Sprite */}
-        <Sprite x={spritePos.x} y={spritePos.y} dir={spriteDir} moving={moving} frame={frame} />
-
-        {/* HUD */}
-        <div style={{
-          position: "absolute", bottom: 14, left: 18,
-          fontFamily: PF, fontSize: 6, color: "#374151", letterSpacing: "0.1em",
-        }}>
-          WASD / ARROWS · MOVE
-        </div>
-        {nearId && (
+          {/* Floor grid */}
           <div style={{
-            position: "absolute", bottom: 14, right: 18,
-            fontFamily: PF, fontSize: 6,
-            color: CABINETS.find(c => c.id === nearId)?.color,
-            letterSpacing: "0.1em",
+            position: "absolute", inset: 0,
+            backgroundImage: "linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px)",
+            backgroundSize: "48px 48px",
+          }} />
+
+          {/* Dark corners, so the cabinets are the light source */}
+          <div style={{
+            position: "absolute", inset: 0, pointerEvents: "none",
+            background: "radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,0.6) 100%)",
+          }} />
+
+          {/* Ceiling strip */}
+          <div style={{
+            position: "absolute", top: 0, left: 0, right: 0, height: 20,
+            background: `linear-gradient(${C.card},${C.bg})`,
+            borderBottom: `1px solid ${C.border}`,
+          }} />
+
+          {/* Title */}
+          <div style={{
+            position: "absolute", top: 36, left: "50%", transform: "translateX(-50%)",
+            textAlign: "center", pointerEvents: "none", whiteSpace: "nowrap",
           }}>
-            [ ENTER ] OPEN
+            <h1 style={{ fontFamily: PF, fontWeight: 400, fontSize: 18, color: C.text, letterSpacing: "0.1em", textShadow: "0 0 24px #ffffff66" }}>
+              JED ROSEMAN&apos;S VAULT
+            </h1>
+            <div style={{ fontFamily: PF, fontSize: 9, color: C.muted, marginTop: 14, letterSpacing: "0.1em" }}>
+              WALK UP TO A SCREEN · PRESS ENTER
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Screens */}
+          {CABINETS.map((cab, i) => (
+            <div key={cab.id} style={{ position: "absolute", left: CAB_POSITIONS[i].cx - 100, top: CAB_CY - 120 }}>
+              <ArcadeCabinet
+                cab={cab}
+                near={nearId === cab.id}
+                onEnter={() => { if (!activeSection) goTo(cab.id); }}
+              />
+            </div>
+          ))}
+
+          {/* Sprite */}
+          <Sprite x={spritePos.x} y={spritePos.y} dir={spriteDir} moving={moving} frame={frame} />
+
+          {/* HUD */}
+          <div style={{
+            position: "absolute", bottom: 16, left: 18,
+            fontFamily: PF, fontSize: 9, color: C.dim, letterSpacing: "0.08em",
+          }}>
+            WASD / ARROWS · MOVE
+          </div>
+          {nearId && (
+            <div style={{
+              position: "absolute", bottom: 16, right: 18,
+              fontFamily: PF, fontSize: 9,
+              color: CABINETS.find(c => c.id === nearId)?.color,
+              letterSpacing: "0.08em",
+            }}>
+              [ ENTER ] OPEN
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Boot overlay — outside the scaled room so it renders at full size on phones */}
       {!booted && <BootScreen onDone={() => setBooted(true)} />}
 
       {/* Quick-jump nav, for visitors who'd rather not walk to a cabinet */}
-      {booted && !activeSection && <NavBar floating onNavigate={goTo} />}
+      {booted && !activeSection && !compact && <NavBar floating onNavigate={goTo} />}
 
       {/* Section overlays */}
       {activeSection === "about"    && <AboutSection    color={activeCab.color} onClose={close} onNavigate={goTo} />}
