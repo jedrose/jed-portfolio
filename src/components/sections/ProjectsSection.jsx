@@ -49,7 +49,8 @@ function FeaturedCard({ item, color, onOpen }) {
             src={deep.coverImage}
             alt=""
             style={{
-              objectPosition: deep.coverPosition || "center",
+              objectFit: deep.cardFit, // "contain" keeps a wide cover whole on the card
+              objectPosition: deep.cardFit ? "center" : deep.coverPosition || "center",
               transform: deep.coverZoom ? `scale(${deep.coverZoom})` : undefined,
             }}
           />

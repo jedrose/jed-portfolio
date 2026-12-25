@@ -127,9 +127,106 @@ export const ALL_PROJECTS = [
       desc: "Product Manager on a contracted software project. Proposed the product and hired 6 interns across frontend, backend, quantitative modeling, and compliance, then led a 13-week build of a fully functioning fintech deposit product targeting $50M in retail IRA deposits. Cleared all 3 executive gate reviews on schedule and handed off all code, research, and documentation to an external software firm. The product is now being developed for market.",
     },
   ]},
+  { cat: "APPS", color: "#f87171", items: [
+    {
+      deepId: "certified",
+      featured: true,
+      title: "Certified.",
+      year: "Fall 2026 - Now",
+      tags: ["React Native","Expo","TypeScript","Supabase","Postgres","iOS"],
+      status: "IN PROGRESS",
+      desc: "An iPhone app where NBA fans prove they know ball. Before tip-off you predict how each of the 10 starters will be rated. After the final buzzer you rate them. Then everyone is scored on how close they landed to the crowd. On the App Store and at playcertified.app. Co-built with Davinchi.",
+    },
+  ]},
 ];
 
 export const DEEP_PROJECTS = [
+  {
+    // Lean format, like warehouse-robot. Screens are the App Store screenshots
+    // (demo data, made-up player names) copied from the Certified repo.
+    id: "certified",
+    title: "Certified.",
+    subtitle: "iPhone App · Co-built with Davinchi · Fall 2026 - Now",
+    coverColor: "#f87171",
+    coverImage: "/certified-imgs/cover.png",
+    coverPosition: "center 20%",
+    cardFit: "contain", // the headline runs edge to edge, so don't crop it on the Projects card
+    category: "APPS / MOBILE",
+    tags: ["React Native", "Expo", "TypeScript", "Supabase", "Postgres", "Edge Functions", "Realtime", "Push Notifications", "EAS", "Vercel"],
+    intro: "An app where NBA fans prove they know ball. Before tip-off you predict how the crowd will rate each of the 10 starters. After the final buzzer you rate them yourself. A few minutes later everyone gets a score out of 100 for how close they landed to the crowd, plus a grade and a place in the standings. It is on the App Store and on the web. I build it with one co-builder, Davinchi.",
+    siteUrl: "https://playcertified.app/",
+    siteLabel: "PLAYCERTIFIED.APP",
+    stats: [
+      { value: "10", label: "Starters to predict and rate every game" },
+      { value: "2 s", label: "Live score refresh while a game is on" },
+      { value: "43", label: "Database migrations, each one tested in CI" },
+      { value: "78", label: "Test files" },
+    ],
+    clientQuote: null,
+    images: [
+      { src: "/certified-imgs/predict.jpg", contain: true },   // 0 - predict before tip-off
+      { src: "/certified-imgs/rate.jpg", contain: true },      // 1 - rate after the buzzer
+      { src: "/certified-imgs/results.jpg", contain: true },   // 2 - results and grade
+      { src: "/certified-imgs/standings.jpg", contain: true }, // 3 - standings
+    ],
+    sections: [
+      {
+        heading: "The Game",
+        takeaway: "Predict before tip-off, rate after the buzzer, then find out how close you were to everyone else.",
+        body: [
+          "Every fan thinks they read the game better than their friends. Certified puts a number on it. Each game has two rounds. Before tip-off you call how the crowd will rate each starter, from 1 to 10 in 0.1 steps. Ratings open five minutes after the final buzzer and lock 45 minutes later, so nobody can rate off the box score the next morning.",
+          "Results come out a few minutes after the lock: a score out of 100, a letter grade, your place among everyone who played, and a player-by-player breakdown of where you nailed it and where you missed.",
+        ],
+        images: [0, 1, 2, 3],
+        imageAspect: "1320 / 2868",
+        imageMin: 140,
+      },
+      {
+        heading: "Who Built What",
+        takeaway: "Two people. I own the user journey, sign-in, notifications and App Store releases. Davinchi owns scoring and design direction.",
+        body: [
+          "My side is everything between opening the app and playing a game: sign-in with Apple, Google or an email code, the path through a game night, push notifications, and getting builds through App Review. I also run the App Store releases and the social accounts.",
+          "Davinchi decides the scoring rules and the design and UI direction. We both write code across the app, and most changes go through a pull request the other one can read.",
+        ],
+      },
+      {
+        heading: "Scoring Against the Crowd",
+        takeaway: "There is no answer key, so each call is scored by how far it lands from everyone else's, measured in units of how much the crowd disagreed.",
+        body: [
+          "A player's consensus is the average of the fans' ratings, after leaving out ratings more than 3 median absolute deviations from the median. That keeps a few trolls from dragging the number. The spread is how far the kept ratings sit from the consensus.",
+          "Each call earns up to 100 points on a bell curve. Exactly on the consensus is 100, one spread away is 61. A player everyone agrees on is harsh to miss, and a player who split the crowd is forgiving.",
+          "You are scored against everyone else's ratings with your own left out, so in a small crowd you cannot pull the answer toward yourself. Predictions are scored against the same postgame consensus, compared with how far the rest of the field missed. A game score is 75% predictions and 25% ratings.",
+        ],
+        code: `// Points for one call: 100 on the consensus, 61 one spread away
+const z = Math.abs(rating - consensus) / spread;
+const points = 100 * Math.exp(-(z * z) / 2);`,
+      },
+      {
+        heading: "Running a Game Night With Nobody at the Controls",
+        takeaway: "Scheduled jobs in the database take a game from tip-off to results on their own, with live scores every 2 seconds.",
+        body: [
+          "The backend is Supabase: Postgres with row-level security on every table, scheduled jobs, and edge functions. A game loop runs every minute and handles starters, the final buzzer and opening ratings. While a game is live, a second function pulls the box score every 2 seconds and saves it only when something changed.",
+          "Each save is broadcast to phones over a realtime channel, with a 15-second re-read as a backup. Scoring runs within a minute of ratings locking, and nobody but admins can read results until the reveal time.",
+        ],
+      },
+      {
+        heading: "Shipping It",
+        takeaway: "First commit on Nov 3, 2026. Approved on the App Store in early December, with screen changes going to phones over the air.",
+        body: [
+          "The app is Expo and React Native in TypeScript, with one codebase for iPhone and the web build at playcertified.app. Native builds go through EAS to TestFlight. Changes that only touch JavaScript reach phones over the air without a new review.",
+          "Every pull request runs typechecking, lint, the tests, and applies every migration to a throwaway database, so a broken migration fails the build before it reaches the real one.",
+        ],
+      },
+      {
+        heading: "Where It Stands and What Is Next",
+        takeaway: "Live and playable on NBA games. Version 1.2.1 is built and waiting on a TestFlight pass before it goes to review.",
+        body: [
+          "Version 1.2.1 adds push notifications for tip-off, ratings opening and results, and rebuilds Results, Standings, Profile and History. The build is uploaded but not submitted yet.",
+          "Planned and not started: private leagues and weekly banners. The app is early and the crowds are still small, so rankings get reset before a wider launch.",
+        ],
+      },
+    ],
+  },
   {
     id: "pocket-radar",
     title: "Pocket Radar",
